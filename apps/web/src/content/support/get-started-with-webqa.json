@@ -1,0 +1,24 @@
+{
+ "slug": "get-started-with-webqa",
+ "category": "getting-started",
+ "title": "How to get started with Webqa",
+ "excerpt": "Create an account, add your first project and run your first audit.",
+ "tags": [
+  "Getting Started",
+  "Projects"
+ ],
+ "sample": true,
+ "status": "published",
+ "updated": "2026-11-14",
+ "html": "<p>Webqa crawls your website, finds its pages and checks each one. This article walks you through the first few minutes.</p><h2>Before you start</h2><p>You need a Webqa account and the address of the website you want to check.</p><h2>Your first project</h2><ol><li>Log in to Webqa.</li><li>Click <strong>New project</strong> and enter your website address.</li><li>Webqa starts crawling the site and adds every page it finds to the project.</li><li>When the crawl finishes, open the project to see the results for each page.</li></ol><p>[Screenshot: the New project form]</p><h2>What to do next</h2><p>Open a page to see which checks passed and failed, or re-run a single check across the whole project after you fix something.</p>",
+ "faqs": [
+  {
+   "q": "How long does the first crawl take?",
+   "a": "It depends on the size of the website. [Add typical times once confirmed.]"
+  },
+  {
+   "q": "Can I add more than one website?",
+   "a": "[Confirm how many projects each plan includes.]"
+  }
+ ]
+}

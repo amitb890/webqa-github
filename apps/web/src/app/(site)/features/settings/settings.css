@@ -1,0 +1,2 @@
+.caret { flex: none; width: 0.55rem; height: 0.55rem; border-right: 2px solid var(--color-brand-600); border-bottom: 2px solid var(--color-brand-600); transform: rotate(45deg); transition: transform 0.2s; margin-right: 0.25rem; }
+details[open] .caret { transform: rotate(-135deg); }

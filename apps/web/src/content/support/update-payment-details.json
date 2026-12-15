@@ -1,0 +1,15 @@
+{
+ "slug": "update-payment-details",
+ "category": "billing-and-payments",
+ "title": "Updating your payment details",
+ "excerpt": "Change the card or payment method on your account.",
+ "tags": [
+  "Billing",
+  "My Account"
+ ],
+ "sample": true,
+ "status": "published",
+ "updated": "2026-11-14",
+ "html": "<p>[To be written by the Webqa team once the billing pages exist in version 2.]</p><ol><li>Log in and open <strong>[Billing page name]</strong>.</li><li>[Step to change the payment method.]</li><li>[Step to save.]</li></ol>",
+ "faqs": []
+}

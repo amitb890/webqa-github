@@ -1,0 +1,72 @@
+{
+ "slug": "og-tags",
+ "title": "Open Graph Tags Tester: Rich Preview Checks | Webqa",
+ "description": "Check Open Graph tags fast. Verify og:title, og:description, og:image, and more for accurate link previews. Get clear Pass/Fail results and export findings.",
+ "ogImage": "tools/open-graph-tags-test.png",
+ "faqTitle": "FAQs",
+ "sections": [
+  {
+   "id": "summary",
+   "title": "Quick summary"
+  },
+  {
+   "id": "what-are-og-tags",
+   "title": "What Are OG Tags?"
+  },
+  {
+   "id": "why-open-graph-tags-matter",
+   "title": "Why Open Graph Tags Matter"
+  },
+  {
+   "id": "do-s-and-don-ts-of-open-graph-tags",
+   "title": "Do's and Don'ts of Open Graph Tags"
+  },
+  {
+   "id": "how-open-graph-tags-actually-look",
+   "title": "How Open Graph Tags actually Look"
+  }
+ ],
+ "faqs": [
+  {
+   "q": "What are Open Graph (OG) tags?",
+   "a": "Open Graph tags are HTML meta elements placed inside the headsection of a webpage. They tell social media platforms which title, description, image, and URL should be displayed when someone shares your webpage."
+  },
+  {
+   "q": "What is the difference between OG tags and regular meta tags?",
+   "a": "Regular meta tags are primarily used by search engines to understand your webpage and generate search snippets. Open Graph tags, on the other hand, are designed specifically for social media platforms to generate consistent and visually appealing link previews."
+  },
+  {
+   "q": "Do Open Graph tags affect SEO?",
+   "a": "Open Graph tags are not a direct Google ranking factor and do not influence search rankings. However, they improve how your pages appear when shared on social media, often leading to higher click-through rates, increased engagement, and more referral traffic."
+  },
+  {
+   "q": "Which social media platforms support Open Graph tags?",
+   "a": "Open Graph tags are supported by Facebook, LinkedIn, Slack, WhatsApp, Microsoft Teams, Discord, and many other platforms that generate link previews. X (formerly Twitter) primarily uses Twitter Card tags but often falls back to Open Graph tags when Twitter-specific tags are unavailable."
+  },
+  {
+   "q": "What Open Graph tags are most important?",
+   "a": "The most commonly used Open Graph tags are og:title, og:description, og:image, og:url, and og:type. Together, these control how your webpage is presented when shared on social platforms."
+  },
+  {
+   "q": "What size should Open Graph images be?",
+   "a": "For the best compatibility across most social media platforms, Open Graph images should be at least 1200 × 630 pixels with an aspect ratio close to 1.91:1. Using high-resolution images ensures previews look sharp on both desktop and mobile devices."
+  },
+  {
+   "q": "Why is my Open Graph image not appearing?",
+   "a": "Common reasons include missing og:image tags, inaccessible image URLs, unsupported image formats, image dimensions that are too small, or cached previews that have not yet been refreshed by the social platform."
+  },
+  {
+   "q": "Why is my social media preview not updating?",
+   "a": "Most social platforms cache Open Graph data to improve performance. Even after updating your tags, the old preview may continue to appear until the cache is refreshed. Facebook Sharing Debugger and LinkedIn Post Inspector can be used to request a fresh crawl of your page."
+  },
+  {
+   "q": "Can I use different images for search engines and social media?",
+   "a": "Yes. The image shown in search results is independent of the Open Graph image. Many websites use a dedicated og:image specifically optimized for social sharing while using different images within the page content."
+  },
+  {
+   "q": "What happens if my webpage does not contain Open Graph tags?",
+   "a": "If Open Graph tags are missing, social platforms attempt to generate previews automatically by extracting information from the page. This often results in inconsistent titles, descriptions, or images, making the shared link less attractive and reducing click-through rates."
+  }
+ ],
+ "html": "<div class=\"summary-box\" id=\"summary\"><h2>Quick summary</h2><p>Open Graph tags control how your page looks when someone shares it on social platforms like Facebook, LinkedIn, Twitter, and messaging apps.</p><ol><li>Open Graph tags lets you define the title, description, image, and URL that appears when your link is shared on social platforms.</li><li>Well crafted OG tags can increase clicks, shares, and engagement by making your preview more attractive and accurate.</li><li>If OG tags are missing, platforms often guess the preview content, which can lead to irrelevant text or the wrong image being shown.</li><li>Supporting tags like \"og:image:width\" and \"og:image:height\" help platforms render your preview image correctly.</li></ol></div><h2 id=\"what-are-og-tags\">What Are OG Tags?</h2><p>Open Graph (OG) tags are HTML &lt;meta&gt; elements that tell social media platforms how to display your webpage when it’s shared. Instead of platforms guessing the title, image, or description from your page content, OG tags let you control the preview exactly the way you want.</p><p>Originally introduced by <a href=\"https://developers.facebook.com/docs/sharing/webmasters/\" rel=\"noopener\">Facebook</a>, Open Graph tags are now widely supported across major platforms like LinkedIn, Slack, WhatsApp, and many other apps that generate link previews. X.com (formerly Twitter) primarily uses <a href=\"https://developer.x.com/en/docs/x-for-websites/cards/overview/markup\" rel=\"noopener\">Twitter Card tags</a>, but it often falls back to Open Graph tags when Twitter specific tags aren’t present.</p><p>Open Graph tags are placed inside the &lt;head&gt; section of your webpage. Given below is an example of how Open Graph tags looks in HTML code:</p><div class=\"code-block\"><pre><code>&lt;meta property=\"og:title\" content=\"Your Page Title\"&gt;\n\n&lt;meta property=\"og:description\" content=\"A short summary that appears in social previews.\"&gt;\n\n&lt;meta property=\"og:image\" content=\"https://example.com/preview-image.jpg\"&gt;\n\n&lt;meta property=\"og:url\" content=\"https://example.com/page\"&gt;</code></pre><button type=\"button\" aria-label=\"Copy code\" data-copy><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M5 15V6a2 2 0 0 1 2-2h9\"/></svg><span data-copy-label>Copy</span></button></div><figure><img src=\"/tool-articles/what-are-open-graph-tags.webp\" width=\"1536\" height=\"1024\" alt=\"What are open graph tags\" loading=\"lazy\" class=\"zoomable\"></figure><p>When these tags are set correctly, the shared preview becomes more consistent, more clickable, and more aligned with your brand.</p><h2 id=\"why-open-graph-tags-matter\">Why Open Graph Tags Matter</h2><p>When someone shares your page on social media or messaging apps, the preview becomes the first impression of your website's content. OG tags help you control that impression instead of leaving it up to the platform to “guess” what content to show.</p><p>A well optimized Open Graph setup can make the difference between a link that gets ignored and a link that earns clicks and engagement.</p><ul><li><strong>Control your social preview:</strong> Ensure the right title, description, and image appear every time your link is shared.</li><li><strong>Increase clicks and engagement:</strong> Strong previews stand out in crowded feeds and encourage more people to tap.</li><li><strong>Improve brand consistency:</strong> Consistent visuals and messaging build trust and recognition across platforms.</li><li><strong>Avoid misleading previews:</strong> Prevent platforms from pulling random text or irrelevant images from your page.</li><li><strong>Reduce broken or incomplete previews:</strong> Proper tags help avoid missing images, incorrect titles, and messy snippets.</li></ul><p>In short, OG tags help your content look professional, consistent, and clickable wherever it’s shared.</p><p><strong>Core OG Tags You Should Always Include</strong></p><p>To generate a clean, reliable preview across major platforms (Facebook, LinkedIn, Slack, WhatsApp, and more), these OG tags should be included on every important page:</p><ul><li><strong>og:title</strong> – The headline shown in the preview. Keep it clear, specific, and aligned with the page content.</li><li><strong>og:description</strong> – A short summary that explains what the page is about and encourages clicks.</li><li><strong>og:image</strong> – The preview image. Use a high-quality, relevant image that looks good when cropped.</li><li><strong>og:url</strong> – The canonical URL for the page, ensuring platforms share the correct version of your link.</li><li><strong>og:type</strong> – The content type (commonly website or article), helping platforms interpret the page correctly.</li></ul><p>Here’s an example of a solid Open Graph setup:</p><div class=\"code-block\"><pre><code>&lt;meta property=\"og:type\" content=\"website\"&gt;\n\n&lt;meta property=\"og:title\" content=\"How to Optimize OG Tags for Social Sharing\"&gt;\n\n&lt;meta property=\"og:description\" content=\"Learn best practices to improve link previews and increase clicks on social platforms.\"&gt;\n\n&lt;meta property=\"og:image\" content=\"https://example.com/og-preview.jpg\"&gt;\n\n&lt;meta property=\"og:url\" content=\"https://example.com/page\"&gt;</code></pre><button type=\"button\" aria-label=\"Copy code\" data-copy><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M5 15V6a2 2 0 0 1 2-2h9\"/></svg><span data-copy-label>Copy</span></button></div><h2 id=\"do-s-and-don-ts-of-open-graph-tags\">Do's and Don'ts of Open Graph Tags</h2><p>OG tags are all about controlling how your pages look when shared. A few best practices can help you create previews that are consistent, attractive, and more likely to earn clicks across Facebook, LinkedIn, Twitter, and messaging apps.</p><div class=\"dos\"><div><h3><span class=\"dos-mark is-do\" aria-hidden=\"true\">✓</span>Do's</h3><ul><li><strong>Write unique OG titles and descriptions:</strong> Make them specific to each page and aligned with what users will actually find.</li><li><strong>Use a high-quality OG image:</strong> Choose a clear, relevant image that conveys what your content is all about.</li><li><strong>Use recommended image dimensions:</strong> A common safe standard for open graph image is 1200×630 (1.91:1).</li><li><strong>Use absolute URLs:</strong> Always use full URLs for og:image and og:url.</li><li><strong>Set og:type correctly:</strong> Use \"website\" for general pages and \"article\" for blog/news content.</li><li><strong>Add image width and height:</strong> Include \"og:image:width\" and \"og:image:height\" to help platforms render previews correctly.</li></ul></div><div><h3><span class=\"dos-mark is-dont\" aria-hidden=\"true\">✕</span>Don’ts</h3><ul><li><strong>Don’t leave OG tags missing:</strong> If Open Graph tags are missing, platforms will guess previews and often pick the wrong image or random text.</li><li><strong>Don’t reuse the same OG description everywhere:</strong> Generic descriptions reduce relevance and make your social shares look repetitive.</li><li><strong>Don’t use low-resolution or tiny images:</strong> Small images can appear blurry or may be ignored by platforms, keeping the thumbnail preview blank.</li><li><strong>Don’t block images from crawlers:</strong> Avoid protecting OG images behind logins, hotlink protection, or restrictive robots rules.</li><li><strong>Don’t use relative image URLs:</strong> Paths like /image.jpg can fail on some platforms. Use full URLs instead.</li><li><strong>Don’t keyword-stuff OG titles:</strong> OG tags are for humans in social feeds; awkward keyword stuffing looks spammy and isn't recommended.</li><li><strong>Don’t use misleading titles or images:</strong> Clickbait previews may get clicks, but they often increase bounce rate and hurt trust.</li></ul></div></div><h2 id=\"how-open-graph-tags-actually-look\">How Open Graph Tags actually Look</h2><p>Here is an example which shows how open graph tags content decides the thumbnail preview on different social sites:</p><h3>Facebook</h3><figure><img src=\"/tool-articles/open-graph-image-1.webp\" width=\"1536\" height=\"1024\" alt=\"Open Graph Tag Example\" loading=\"lazy\" class=\"zoomable\"></figure><h3>LinkedIn</h3><figure><img src=\"/tool-articles/open-graph-image-2.webp\" width=\"1536\" height=\"1024\" alt=\"Open Graph Example Breakdown\" loading=\"lazy\" class=\"zoomable\"></figure>"
+}

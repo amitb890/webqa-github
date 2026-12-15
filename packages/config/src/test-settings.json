@@ -1,0 +1,2450 @@
+{
+ "groups": [
+  {
+   "label": "SEO",
+   "tests": [
+    {
+     "key": "title",
+     "label": "Meta Title",
+     "checked": true,
+     "title": "Meta Title",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "meta_title",
+       "checked": true,
+       "parts": [
+        "Every page must have a meta title tag"
+       ],
+       "fixed": true,
+       "fixedNote": "Always checked"
+      },
+      {
+       "kind": "check",
+       "id": "max_title_length",
+       "checked": true,
+       "parts": [
+        "Maximum length of the Title tag should be",
+        {
+         "input": "max_title_length_val",
+         "value": "65",
+         "type": "number"
+        },
+        "characters"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "min_title_length",
+       "checked": false,
+       "parts": [
+        "Minimum length of the Title tag should be",
+        {
+         "input": "min_title_length_val",
+         "value": "10",
+         "type": "number"
+        },
+        "characters"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "is_title_equal_h1",
+       "checked": true,
+       "parts": [
+        "Title tag content must not be equal to H1 heading tag content"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "is_excluded_words",
+       "checked": false,
+       "parts": [
+        "Exclude specific words from casing checks (separate each word with a comma)"
+       ],
+       "textarea": {
+        "id": "excluded_words",
+        "placeholder": "Separate each word with a comma"
+       }
+      },
+      {
+       "kind": "check",
+       "id": "enableTitleCasingChecks",
+       "checked": true,
+       "togglesCasing": true,
+       "parts": [
+        "Enable Casing Checks"
+       ],
+       "help": "Title case: each main word starts with a capital letter, e.g. \"Handmade Leather Bags and Wallets\". Sentence case: only the first word starts with a capital, e.g. \"Handmade leather bags and wallets\".",
+       "helpLink": {
+        "href": "/support/title-case-and-sentence-case",
+        "text": "How Webqa checks casing"
+       }
+      },
+      {
+       "kind": "radio",
+       "id": "title_casing_both",
+       "checked": true,
+       "name": "radioTitleCasing",
+       "parts": [
+        "Title tag must be in either title case or sentence case"
+       ]
+      },
+      {
+       "kind": "radio",
+       "id": "title_casing_camel",
+       "checked": false,
+       "disabled": true,
+       "name": "radioTitleCasing",
+       "parts": [
+        "Title tag must be in title case"
+       ]
+      },
+      {
+       "kind": "radio",
+       "id": "title_casing_sentence",
+       "checked": false,
+       "disabled": true,
+       "name": "radioTitleCasing",
+       "parts": [
+        "Title tag must be in sentence case"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "description",
+     "label": "Meta Description",
+     "checked": true,
+     "title": "Meta Description",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "meta_desc",
+       "checked": true,
+       "parts": [
+        "Every page must have a meta description tag"
+       ],
+       "fixed": true,
+       "fixedNote": "Always checked"
+      },
+      {
+       "kind": "check",
+       "id": "max_desc_length",
+       "checked": true,
+       "parts": [
+        "Maximum length of the meta description tag should be",
+        {
+         "input": "max_desc_length_val",
+         "value": "160",
+         "type": "number"
+        },
+        "characters"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "min_desc_length",
+       "checked": false,
+       "parts": [
+        "Minimum length of the meta description tag should be",
+        {
+         "input": "min_desc_length_val",
+         "value": "50",
+         "type": "number"
+        },
+        "characters"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "is_desc_equal_title",
+       "checked": false,
+       "parts": [
+        "Meta description must not be the same as the meta title"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "robots",
+     "label": "Robots Meta",
+     "checked": true,
+     "title": "Robots Meta Tag",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "live_urls_robots_meta",
+       "checked": true,
+       "parts": [
+        "Content of Robots meta tag should not be equal to noindex,nofollow"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "canonical",
+     "label": "Canonical URL",
+     "checked": true,
+     "title": "Canonical URL",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "canonical_url",
+       "checked": true,
+       "parts": [
+        "Every page must have a canonical URL tag"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "canonical_url_equal_url",
+       "checked": true,
+       "parts": [
+        "Canonical URL must be equal to the actual URL (self canonicalise)"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "canonical_url_ignore_slash",
+       "checked": true,
+       "parts": [
+        "Ignore the trailing slash in canonical URL"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "img",
+     "label": "Images",
+     "checked": true,
+     "title": "Images",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "image_max_size",
+       "checked": true,
+       "parts": [
+        "Maximum file size of an image file should be",
+        {
+         "input": "image_max_size_val",
+         "value": "150",
+         "type": "text"
+        },
+        "KB"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "image_name_only_hyphens",
+       "checked": true,
+       "parts": [
+        "Words in image file must be separated by hyphens only"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "image_name_no_uppercase",
+       "checked": true,
+       "parts": [
+        "Image file name can not have uppercase characters"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "image_name_no_special",
+       "checked": true,
+       "parts": [
+        "Image file name can not have special characters"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "image_name_max_characters",
+       "checked": true,
+       "parts": [
+        "Maximum length of an image file name should be",
+        {
+         "input": "image_name_max_characters_val",
+         "value": "50",
+         "type": "text"
+        },
+        "Characters"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "image_alt",
+       "checked": true,
+       "parts": [
+        "An image must have an alternate text"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "image_alt_only_spaces",
+       "checked": true,
+       "parts": [
+        "Words in alternate text must be separated by spaces only"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "url",
+     "label": "URL Slug",
+     "checked": true,
+     "title": "URL Slug",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "url_slug_lowercase",
+       "checked": true,
+       "parts": [
+        "Every character in the URL needs to be lowercase"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "url_no_numbers",
+       "checked": false,
+       "parts": [
+        "URLs cannot contain numbers"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "url_no_special",
+       "checked": true,
+       "parts": [
+        "URLs cannot contain special characters"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "max_url_length",
+       "checked": true,
+       "parts": [
+        "Maximum length of a URL should be",
+        {
+         "input": "max_url_length_val",
+         "value": "60",
+         "type": "number"
+        },
+        "Characters",
+        "(excluding the domain name)"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "url_stop_words",
+       "checked": false,
+       "parts": [
+        "URLs must not contain specific stop words(separate each word with a comma)"
+       ],
+       "textarea": {
+        "id": "url_stop_words_val",
+        "placeholder": "Separate each word with a comma"
+       }
+      },
+      {
+       "kind": "check",
+       "id": "enableURLChecks",
+       "checked": true,
+       "togglesCasing": true,
+       "parts": [
+        "Enable URL Checks"
+       ]
+      },
+      {
+       "kind": "radio",
+       "id": "url_casing_only_hyphens",
+       "checked": false,
+       "name": "urlCasingCheck",
+       "parts": [
+        "Words in URLs should be separated by Hyphens only"
+       ]
+      },
+      {
+       "kind": "radio",
+       "id": "url_casing_only_underscores",
+       "checked": false,
+       "name": "urlCasingCheck",
+       "parts": [
+        "Words in URLs should be separated by Underscores only"
+       ]
+      },
+      {
+       "kind": "radio",
+       "id": "url_casing_both",
+       "checked": false,
+       "name": "urlCasingCheck",
+       "parts": [
+        "Words in URLs can be separated by either Hyphens or underscores"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "robot_text_test",
+     "label": "Robots.txt",
+     "checked": true,
+     "title": "Robots.txt",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "robot_text_test_block_url",
+       "checked": true,
+       "parts": [
+        "No page on the website should be blocked from crawling by Robots.txt"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "h1_heading_tag",
+     "label": "Headings",
+     "checked": true,
+     "title": "Headings",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "h1_heading_tag",
+       "checked": true,
+       "parts": [
+        "Every page must have at least one H1 heading tag"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "h1_heading_tag_length",
+       "checked": false,
+       "parts": [
+        "A page can have at most",
+        {
+         "input": "h1_heading_tag_length_val",
+         "value": "",
+         "type": "number"
+        },
+        "H1 heading tag"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "h2_heading_tag_length",
+       "checked": false,
+       "parts": [
+        "A page can have at most",
+        {
+         "input": "h2_heading_tag_length_val",
+         "value": "",
+         "type": "number"
+        },
+        "H2 heading tag"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "h3_heading_tag_length",
+       "checked": false,
+       "parts": [
+        "A page can have at most",
+        {
+         "input": "h3_heading_tag_length_val",
+         "value": "",
+         "type": "number"
+        },
+        "H3 heading tag"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "h4_heading_tag_length",
+       "checked": false,
+       "parts": [
+        "A page can have at most",
+        {
+         "input": "h4_heading_tag_length_val",
+         "value": "",
+         "type": "number"
+        },
+        "H4 heading tag"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "h5_heading_tag_length",
+       "checked": false,
+       "parts": [
+        "A page can have at most",
+        {
+         "input": "h5_heading_tag_length_val",
+         "value": "",
+         "type": "number"
+        },
+        "H5 heading tag"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "h6_heading_tag_length",
+       "checked": false,
+       "parts": [
+        "A page can have at most",
+        {
+         "input": "h6_heading_tag_length_val",
+         "value": "",
+         "type": "number"
+        },
+        "H6 heading tag"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "xml_sitemap",
+     "label": "XML sitemap",
+     "checked": true,
+     "title": "XML Sitemap",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "xml_sitemap",
+       "checked": true,
+       "parts": [
+        "Every page must be added to XML sitemap"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "xml_sitemap_custom",
+       "checked": false,
+       "parts": [
+        "Add XML sitemap"
+       ],
+       "textInput": {
+        "id": "xml_sitemap_val",
+        "placeholder": ""
+       }
+      }
+     ]
+    },
+    {
+     "key": "html_sitemap",
+     "label": "HTML sitemap",
+     "checked": true,
+     "title": "HTML Sitemap",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "html_sitemap",
+       "checked": true,
+       "parts": [
+        "Every page must be added to HTML sitemap"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "html_sitemap_custom",
+       "checked": false,
+       "parts": [
+        "Add HTML sitemap"
+       ],
+       "textInput": {
+        "id": "html_sitemap_val",
+        "placeholder": ""
+       }
+      }
+     ]
+    },
+    {
+     "key": "og_title",
+     "label": "Open Graph Tags",
+     "checked": true,
+     "title": "Open Graph Tags",
+     "rows": [
+      {
+       "kind": "heading",
+       "text": "OG Title"
+      },
+      {
+       "kind": "check",
+       "id": "og_title",
+       "checked": true,
+       "parts": [
+        "Webpage must have a Open Graph Title tag"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "max_og_title_length",
+       "checked": true,
+       "parts": [
+        "Maximum length of Open Graph Title should be",
+        {
+         "input": "max_og_title_length_val",
+         "value": "95",
+         "type": "number"
+        },
+        "characters"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "min_og_title_length",
+       "checked": true,
+       "parts": [
+        "Minimum length of Open Graph Title should be",
+        {
+         "input": "min_og_title_length_val",
+         "value": "40",
+         "type": "number"
+        },
+        "characters"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "is_og_title_equal_title",
+       "checked": false,
+       "parts": [
+        "The content of Open Graph Title cannot be equal to content of Title tag"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "enableTitleCasingChecks",
+       "checked": true,
+       "togglesCasing": true,
+       "parts": [
+        "Enable Casing Checks"
+       ]
+      },
+      {
+       "kind": "radio",
+       "id": "og_title_casing_camel",
+       "checked": true,
+       "name": "radioOgTitleCasing",
+       "parts": [
+        "Open Graph Title must be in camel casing"
+       ]
+      },
+      {
+       "kind": "radio",
+       "id": "og_title_casing_sentence",
+       "checked": false,
+       "name": "radioOgTitleCasing",
+       "parts": [
+        "Open Graph Title must be in sentence casing"
+       ]
+      },
+      {
+       "kind": "radio",
+       "id": "og_title_casing_both",
+       "checked": false,
+       "name": "radioOgTitleCasing",
+       "parts": [
+        "Open Graph Title must be either in camel casing or sentence casing"
+       ]
+      },
+      {
+       "kind": "heading",
+       "text": "Open Graph Description"
+      },
+      {
+       "kind": "check",
+       "id": "og_desc",
+       "checked": true,
+       "parts": [
+        "Webpage must have a Open Graph Description tag"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "max_og_desc_length",
+       "checked": true,
+       "parts": [
+        "Maximum length of the Open Graph description tag should be",
+        {
+         "input": "max_og_desc_length_val",
+         "value": "200",
+         "type": "number"
+        },
+        "characters"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "min_og_desc_length",
+       "checked": true,
+       "parts": [
+        "Minimum length of the Open Graph description tag should be",
+        {
+         "input": "min_og_desc_length_val",
+         "value": "40",
+         "type": "number"
+        },
+        "characters"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "is_og_desc_equal_desc",
+       "checked": false,
+       "parts": [
+        "Open Graph Description must not be the same as Meta description"
+       ]
+      },
+      {
+       "kind": "heading",
+       "text": "Open Graph Image"
+      },
+      {
+       "kind": "check",
+       "id": "og_image",
+       "checked": true,
+       "parts": [
+        "Webpage must have a Open Graph Image tag"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "og_image_dimensions_min",
+       "checked": false,
+       "disabled": true,
+       "parts": [
+        "Width of Open Graph Image should be at least",
+        {
+         "input": "og_image_width_min",
+         "value": "0",
+         "type": "number"
+        },
+        "pixels and height of Open Graph Image should be at least",
+        {
+         "input": "og_image_height_min",
+         "value": "0",
+         "type": "number"
+        },
+        "pixels"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "og_image_dimensions_exact",
+       "checked": true,
+       "parts": [
+        "Width of Open Graph Image should be exactly",
+        {
+         "input": "og_image_width_exact",
+         "value": "1200",
+         "type": "number"
+        },
+        "pixels and height of Open Graph Image should be exactly",
+        {
+         "input": "og_image_height_exact",
+         "value": "630",
+         "type": "number"
+        },
+        "pixels"
+       ]
+      },
+      {
+       "kind": "heading",
+       "text": "Open Graph URL"
+      },
+      {
+       "kind": "check",
+       "id": "og_url",
+       "checked": true,
+       "parts": [
+        "Webpage must have an Open Graph URL tag"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "is_og_url_equal_url",
+       "checked": false,
+       "parts": [
+        "Open Graph URL must be equal to the actual URL"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "max_og_url_length",
+       "checked": true,
+       "parts": [
+        "Maximum length of Open Graph URL should be",
+        {
+         "input": "max_og_url_length_val",
+         "value": "60",
+         "type": "number"
+        },
+        "characters"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "twitter_title",
+     "label": "Twitter Tags",
+     "checked": true,
+     "title": "Twitter Tags",
+     "rows": [
+      {
+       "kind": "heading",
+       "text": "Twitter Title"
+      },
+      {
+       "kind": "check",
+       "id": "twitter_title",
+       "checked": true,
+       "parts": [
+        "Webpage must have a Twitter Title tag"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "max_twitter_title_length",
+       "checked": true,
+       "parts": [
+        "Maximum length of Twitter Title should be",
+        {
+         "input": "max_twitter_title_length_val",
+         "value": "175",
+         "type": "number"
+        },
+        "characters"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "min_twitter_title_length",
+       "checked": false,
+       "parts": [
+        "Minimum length of Twitter Title should be",
+        {
+         "input": "min_twitter_title_length_val",
+         "value": "0",
+         "type": "number"
+        },
+        "characters"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "is_twitter_title_equal_title",
+       "checked": false,
+       "parts": [
+        "Twitter Title Content cannot be equal to Title tag Content"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "enableTwitterTitleCasingChecks",
+       "checked": true,
+       "togglesCasing": true,
+       "parts": [
+        "Enable Casing Checks"
+       ]
+      },
+      {
+       "kind": "radio",
+       "id": "twitter_title_casing_camel",
+       "checked": true,
+       "name": "twitterTitleCasing",
+       "parts": [
+        "Twitter Title must be in camel casing"
+       ]
+      },
+      {
+       "kind": "radio",
+       "id": "twitter_title_casing_sentence",
+       "checked": false,
+       "name": "twitterTitleCasing",
+       "parts": [
+        "Twitter Title must be in sentence casing"
+       ]
+      },
+      {
+       "kind": "radio",
+       "id": "twitter_title_casing_both",
+       "checked": false,
+       "name": "twitterTitleCasing",
+       "parts": [
+        "Twitter Title must be either in camel casing or sentence casing"
+       ]
+      },
+      {
+       "kind": "heading",
+       "text": "Twitter Image"
+      },
+      {
+       "kind": "check",
+       "id": "twitter_image",
+       "checked": true,
+       "parts": [
+        "Webpage must have a Twitter Image tag"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "twitter_image_dimensions_min",
+       "checked": false,
+       "disabled": true,
+       "parts": [
+        "Width of Twitter Image should be at least",
+        {
+         "input": "twitter_image_width_min",
+         "value": "0",
+         "type": "number"
+        },
+        "pixels and height of Twitter Image should be at least",
+        {
+         "input": "twitter_image_height_min",
+         "value": "0",
+         "type": "number"
+        },
+        "pixels"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "twitter_image_dimensions_exact",
+       "checked": true,
+       "parts": [
+        "Width of Twitter Image should be exactly",
+        {
+         "input": "twitter_image_width_exact",
+         "value": "1200",
+         "type": "number"
+        },
+        "pixels and height of Twitter Image should be exactly",
+        {
+         "input": "twitter_image_height_exact",
+         "value": "675",
+         "type": "number"
+        },
+        "pixels"
+       ]
+      },
+      {
+       "kind": "heading",
+       "text": "Twitter Image Alt"
+      },
+      {
+       "kind": "check",
+       "id": "twitter_image_alt",
+       "checked": true,
+       "parts": [
+        "Webpage must have a Twitter Image ALT tag"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "max_twitter_image_alt_length",
+       "checked": true,
+       "parts": [
+        "Maximum length of Twitter Image ALT should be",
+        {
+         "input": "max_twitter_image_alt_length_val",
+         "value": "400",
+         "type": "number"
+        },
+        "characters"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "icon",
+     "label": "Favicon",
+     "checked": true,
+     "title": "Favicon",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "favicon",
+       "checked": true,
+       "parts": [
+        "Every page must have a Favicon"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "favicon_dimensions_min",
+       "checked": false,
+       "parts": [
+        "Width of Favicon should be at least",
+        {
+         "input": "favicon_width_min",
+         "value": "0",
+         "type": "number"
+        },
+        "pixels and height of Favicon should be at least",
+        {
+         "input": "favicon_height_min",
+         "value": "0",
+         "type": "number"
+        },
+        "pixels"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "favicon_dimensions_exact",
+       "checked": false,
+       "parts": [
+        "Width of Favicon should be exactly",
+        {
+         "input": "favicon_width_exact",
+         "value": "0",
+         "type": "number"
+        },
+        "pixels and height of Favicon should be exactly",
+        {
+         "input": "favicon_height_exact",
+         "value": "0",
+         "type": "number"
+        },
+        "pixels"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "viewport",
+     "label": "Meta Viewport",
+     "checked": true,
+     "title": "Meta Viewport",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "meta_viewport",
+       "checked": true,
+       "parts": [
+        "Every page must have a Meta Viewport Tag"
+       ]
+      }
+     ],
+     "note": "No Customisations are available for this test."
+    },
+    {
+     "key": "doctype",
+     "label": "Doctype",
+     "checked": true,
+     "title": "Doctype",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "doctype",
+       "checked": true,
+       "parts": [
+        "Every page must have HTML Doctype declaration"
+       ]
+      }
+     ],
+     "note": "No Customisations are available for this test."
+    },
+    {
+     "key": "http_status_code",
+     "label": "HTTP Status Code",
+     "checked": true,
+     "title": "HTTP Status Code",
+     "rows": [],
+     "http": true
+    }
+   ]
+  },
+  {
+   "label": "Performance",
+   "tests": [
+    {
+     "key": "google_overall",
+     "label": "Overall Score",
+     "checked": true,
+     "title": "Overall Score",
+     "rows": [
+      {
+       "kind": "metric",
+       "id": "google_insights_desktop",
+       "checked": true,
+       "device": "desktop",
+       "parts": [
+        "Overall Score"
+       ],
+       "help": "A 0–100 rating that reflects the page’s loading speed for users on desktop; higher scores denote better performance.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "0-49"
+        },
+        {
+         "label": "Average",
+         "range": "50-89"
+        },
+        {
+         "label": "Good",
+         "range": "90-100"
+        }
+       ],
+       "min": "0",
+       "max": "100",
+       "compare": "Greater than",
+       "value": "90",
+       "valueId": "google_insights_desktop_val"
+      },
+      {
+       "kind": "metric",
+       "id": "google_insights_mobile",
+       "checked": true,
+       "device": "mobile",
+       "parts": [
+        "Overall Score"
+       ],
+       "help": "A 0–100 rating that reflects the page’s loading speed for users on mobile networks and devices; higher scores denote better performance.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "0-49"
+        },
+        {
+         "label": "Average",
+         "range": "50-89"
+        },
+        {
+         "label": "Good",
+         "range": "90-100"
+        }
+       ],
+       "min": "0",
+       "max": "100",
+       "compare": "Greater than",
+       "value": "90",
+       "valueId": "google_insights_mobile_val"
+      }
+     ],
+     "devices": true
+    },
+    {
+     "key": "google_lighthouse",
+     "label": "Lighthouse Score",
+     "checked": true,
+     "title": "Lighthouse Score",
+     "rows": [
+      {
+       "kind": "metric",
+       "id": "google_performance_desktop",
+       "checked": true,
+       "device": "desktop",
+       "parts": [
+        "Performance"
+       ],
+       "help": "A 0–100 rating that reflects page speed and responsiveness for desktop users; higher scores denote better performance.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "0-49"
+        },
+        {
+         "label": "Average",
+         "range": "50-89"
+        },
+        {
+         "label": "Good",
+         "range": "90-100"
+        }
+       ],
+       "min": "0",
+       "max": "100",
+       "compare": "Greater than",
+       "value": "90",
+       "valueId": "google_performance_desktop_val"
+      },
+      {
+       "kind": "metric",
+       "id": "google_accessibility_desktop",
+       "checked": true,
+       "device": "desktop",
+       "parts": [
+        "Accessibility"
+       ],
+       "help": "A 0–100 rating that reflects how usable the page is for people with disabilities on desktop; higher scores denote better accessibility.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "0-49"
+        },
+        {
+         "label": "Average",
+         "range": "50-89"
+        },
+        {
+         "label": "Good",
+         "range": "90-100"
+        }
+       ],
+       "min": "0",
+       "max": "100",
+       "compare": "Greater than",
+       "value": "90",
+       "valueId": "google_accessibility_desktop_val"
+      },
+      {
+       "kind": "metric",
+       "id": "google_best_practices_desktop",
+       "checked": true,
+       "device": "desktop",
+       "parts": [
+        "Best Practices"
+       ],
+       "help": "A 0–100 rating that reflects adherence to modern web development and security practices on desktop; higher scores denote better compliance.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "0-49"
+        },
+        {
+         "label": "Average",
+         "range": "50-89"
+        },
+        {
+         "label": "Good",
+         "range": "90-100"
+        }
+       ],
+       "min": "0",
+       "max": "100",
+       "compare": "Greater than",
+       "value": "90",
+       "valueId": "google_best_practices_desktop_val"
+      },
+      {
+       "kind": "metric",
+       "id": "google_seo_desktop",
+       "checked": true,
+       "device": "desktop",
+       "parts": [
+        "SEO"
+       ],
+       "help": "A 0-100 rating that denotes how optimised your webpage is for search engine bots. A higher scores denotes stronger optimisation.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "0-49"
+        },
+        {
+         "label": "Average",
+         "range": "50-89"
+        },
+        {
+         "label": "Good",
+         "range": "90-100"
+        }
+       ],
+       "min": "0",
+       "max": "100",
+       "compare": "Greater than",
+       "value": "90",
+       "valueId": "google_seo_desktop_val"
+      },
+      {
+       "kind": "metric",
+       "id": "google_performance_mobile",
+       "checked": true,
+       "device": "mobile",
+       "parts": [
+        "Performance"
+       ],
+       "help": "A 0–100 rating that reflects how well the page follows basic search optimization guidelines for desktop; higher scores denote better discoverability.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "0-49"
+        },
+        {
+         "label": "Average",
+         "range": "50-89"
+        },
+        {
+         "label": "Good",
+         "range": "90-100"
+        }
+       ],
+       "min": "0",
+       "max": "100",
+       "compare": "Greater than",
+       "value": "90",
+       "valueId": "google_performance_mobile_val"
+      },
+      {
+       "kind": "metric",
+       "id": "google_accessibility_mobile",
+       "checked": true,
+       "device": "mobile",
+       "parts": [
+        "Accessibility"
+       ],
+       "help": "A 0–100 rating that reflects page speed and responsiveness on mobile devices and networks; higher scores denote better performance.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "0-49"
+        },
+        {
+         "label": "Average",
+         "range": "50-89"
+        },
+        {
+         "label": "Good",
+         "range": "90-100"
+        }
+       ],
+       "min": "0",
+       "max": "100",
+       "compare": "Greater than",
+       "value": "90",
+       "valueId": "google_accessibility_mobile_val"
+      },
+      {
+       "kind": "metric",
+       "id": "google_best_practices_mobile",
+       "checked": true,
+       "device": "mobile",
+       "parts": [
+        "Best Practices"
+       ],
+       "help": "A 0–100 rating that reflects adherence to modern web development and security practices on mobile; higher scores denote better compliance.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "0-49"
+        },
+        {
+         "label": "Average",
+         "range": "50-89"
+        },
+        {
+         "label": "Good",
+         "range": "90-100"
+        }
+       ],
+       "min": "0",
+       "max": "100",
+       "compare": "Greater than",
+       "value": "90",
+       "valueId": "google_best_practices_mobile_val"
+      },
+      {
+       "kind": "metric",
+       "id": "google_seo_mobile",
+       "checked": true,
+       "device": "mobile",
+       "parts": [
+        "SEO"
+       ],
+       "help": "A 0–100 rating that reflects how well the page follows basic search optimization guidelines on mobile; higher scores denote better discoverability.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "0-49"
+        },
+        {
+         "label": "Average",
+         "range": "50-89"
+        },
+        {
+         "label": "Good",
+         "range": "90-100"
+        }
+       ],
+       "min": "0",
+       "max": "100",
+       "compare": "Greater than",
+       "value": "90",
+       "valueId": "google_seo_mobile_val"
+      }
+     ],
+     "devices": true
+    },
+    {
+     "key": "core_web_vitals",
+     "label": "Core Web Vitals",
+     "checked": true,
+     "title": "Core Web Vitals",
+     "rows": [
+      {
+       "kind": "metric",
+       "id": "google_lcp_desktop",
+       "checked": true,
+       "device": "desktop",
+       "parts": [
+        "Largest Contentful Paint"
+       ],
+       "help": "The time (in seconds) for the largest content element to render for desktop users; lower values indicate faster loading.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "more than 4 seconds"
+        },
+        {
+         "label": "Average",
+         "range": "2.5 - 4 (seconds)"
+        },
+        {
+         "label": "Good",
+         "range": "0 - 2.5 (seconds)"
+        }
+       ],
+       "min": "0",
+       "max": "5",
+       "compare": "less than",
+       "value": "2.5",
+       "valueId": "google_lcp_desktop_val",
+       "unit": "sec"
+      },
+      {
+       "kind": "metric",
+       "id": "google_fcp_desktop",
+       "checked": true,
+       "device": "desktop",
+       "parts": [
+        "First Contentful Paint"
+       ],
+       "help": "The time (in seconds) until the first text or image appears for desktop users; lower values indicate faster loading.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "more than 3 seconds"
+        },
+        {
+         "label": "Average",
+         "range": "1.8 - 3 (seconds)"
+        },
+        {
+         "label": "Good",
+         "range": "0 - 1.8 (seconds)"
+        }
+       ],
+       "min": "0",
+       "max": "5",
+       "compare": "less than",
+       "value": "2",
+       "valueId": "google_fcp_desktop_val",
+       "unit": "sec"
+      },
+      {
+       "kind": "metric",
+       "id": "google_cls_desktop",
+       "checked": true,
+       "device": "desktop",
+       "parts": [
+        "Cumulative Layout Shift"
+       ],
+       "help": "A unitless score that measures unexpected layout movement on desktop; lower values indicate better stability.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "more than 0.25"
+        },
+        {
+         "label": "Average",
+         "range": "0.1 - 0.25"
+        },
+        {
+         "label": "Good",
+         "range": "0 - 0.1"
+        }
+       ],
+       "min": "0",
+       "max": "0.5",
+       "compare": "less than",
+       "value": "0.1",
+       "valueId": "google_cls_desktop_val",
+       "unit": ""
+      },
+      {
+       "kind": "metric",
+       "id": "google_fid_desktop",
+       "checked": true,
+       "device": "desktop",
+       "parts": [
+        "First Input Delay"
+       ],
+       "help": "The time (in milliseconds) from a user’s first interaction to the browser’s response on desktop; lower values indicate better responsiveness.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "more than 300 ms"
+        },
+        {
+         "label": "Average",
+         "range": "100 - 300 (ms)"
+        },
+        {
+         "label": "Good",
+         "range": "0 - 100 (ms)"
+        }
+       ],
+       "min": "0",
+       "max": "500",
+       "compare": "less than",
+       "value": "100",
+       "valueId": "google_fid_desktop_val",
+       "unit": "ms"
+      },
+      {
+       "kind": "metric",
+       "id": "google_tbt_desktop",
+       "checked": true,
+       "device": "desktop",
+       "parts": [
+        "Total Blocking Time"
+       ],
+       "help": "The total time (in milliseconds) when the main thread was blocked long enough to delay input on desktop; lower values indicate better responsiveness.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "more than 600 ms"
+        },
+        {
+         "label": "Average",
+         "range": "200 - 600 (ms)"
+        },
+        {
+         "label": "Good",
+         "range": "0 - 200 (ms)"
+        }
+       ],
+       "min": "0",
+       "max": "500",
+       "compare": "less than",
+       "value": "300",
+       "valueId": "google_tbt_desktop_val",
+       "unit": "ms"
+      },
+      {
+       "kind": "metric",
+       "id": "google_tti_desktop",
+       "checked": true,
+       "device": "desktop",
+       "parts": [
+        "Time to Interactive"
+       ],
+       "help": "The time (in seconds) until the page is fully interactive for desktop users; lower values indicate better responsiveness.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "more than 7.3 seconds"
+        },
+        {
+         "label": "Average",
+         "range": "3.8 - 7.3 (seconds)"
+        },
+        {
+         "label": "Good",
+         "range": "0 - 3.8 (seconds)"
+        }
+       ],
+       "min": "0",
+       "max": "8",
+       "compare": "less than",
+       "value": "4",
+       "valueId": "google_tti_desktop_val",
+       "unit": "sec"
+      },
+      {
+       "kind": "metric",
+       "id": "google_speed_index_desktop",
+       "checked": true,
+       "device": "desktop",
+       "parts": [
+        "Speed Index"
+       ],
+       "help": "The time (in seconds) showing how quickly content becomes visually complete on desktop; lower values indicate faster rendering.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "more than 5.8 seconds"
+        },
+        {
+         "label": "Average",
+         "range": "3.4 - 5.8 (seconds)"
+        },
+        {
+         "label": "Good",
+         "range": "0 - 3.4 (seconds)"
+        }
+       ],
+       "min": "0",
+       "max": "8",
+       "compare": "less than",
+       "value": "4",
+       "valueId": "google_speed_index_desktop_val",
+       "unit": "sec"
+      },
+      {
+       "kind": "metric",
+       "id": "google_lcp_mobile",
+       "checked": true,
+       "device": "mobile",
+       "parts": [
+        "Largest Contentful Paint"
+       ],
+       "help": "The time (in seconds) for the largest content element to render on mobile devices and networks; lower values indicate faster loading.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "0-49"
+        },
+        {
+         "label": "Average",
+         "range": "50-89"
+        },
+        {
+         "label": "Good",
+         "range": "90-100"
+        }
+       ],
+       "min": "0",
+       "max": "5",
+       "compare": "less than",
+       "value": "2.5",
+       "valueId": "google_lcp_mobile_val",
+       "unit": "sec"
+      },
+      {
+       "kind": "metric",
+       "id": "google_fcp_mobile",
+       "checked": true,
+       "device": "mobile",
+       "parts": [
+        "First Contentful Paint"
+       ],
+       "help": "The time (in seconds) until the first text or image appears on mobile devices and networks; lower values indicate faster loading.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "0-49"
+        },
+        {
+         "label": "Average",
+         "range": "50-89"
+        },
+        {
+         "label": "Good",
+         "range": "90-100"
+        }
+       ],
+       "min": "0",
+       "max": "5",
+       "compare": "less than",
+       "value": "2",
+       "valueId": "google_fcp_mobile_val",
+       "unit": "sec"
+      },
+      {
+       "kind": "metric",
+       "id": "google_cls_mobile",
+       "checked": true,
+       "device": "mobile",
+       "parts": [
+        "Cumulative Layout Shift"
+       ],
+       "help": "A unitless score that measures unexpected layout movement on mobile devices; lower values indicate better stability.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "0-49"
+        },
+        {
+         "label": "Average",
+         "range": "50-89"
+        },
+        {
+         "label": "Good",
+         "range": "90-100"
+        }
+       ],
+       "min": "0",
+       "max": "0.5",
+       "compare": "less than",
+       "value": "0.1",
+       "valueId": "google_cls_mobile_val",
+       "unit": ""
+      },
+      {
+       "kind": "metric",
+       "id": "google_fid_mobile",
+       "checked": true,
+       "device": "mobile",
+       "parts": [
+        "First Input Delay"
+       ],
+       "help": "The time (in milliseconds) from a user’s first interaction to the browser’s response on mobile; lower values indicate better responsiveness.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "more than 300 ms"
+        },
+        {
+         "label": "Average",
+         "range": "100 - 300 (ms)"
+        },
+        {
+         "label": "Good",
+         "range": "0 - 100 (ms)"
+        }
+       ],
+       "min": "0",
+       "max": "500",
+       "compare": "less than",
+       "value": "100",
+       "valueId": "google_fid_mobile_val",
+       "unit": "ms"
+      },
+      {
+       "kind": "metric",
+       "id": "google_tbt_mobile",
+       "checked": true,
+       "device": "mobile",
+       "parts": [
+        "Total Blocking Time"
+       ],
+       "help": "The total time (in milliseconds) when the main thread was blocked long enough to delay input on mobile; lower values indicate better responsiveness.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "more than 600 ms"
+        },
+        {
+         "label": "Average",
+         "range": "200 - 600 (ms)"
+        },
+        {
+         "label": "Good",
+         "range": "0 - 200 (ms)"
+        }
+       ],
+       "min": "0",
+       "max": "500",
+       "compare": "less than",
+       "value": "300",
+       "valueId": "google_tbt_mobile_val",
+       "unit": "ms"
+      },
+      {
+       "kind": "metric",
+       "id": "google_tti_mobile",
+       "checked": true,
+       "device": "mobile",
+       "parts": [
+        "Time to Interactive"
+       ],
+       "help": "The time (in seconds) until the page is fully interactive on mobile devices; lower values indicate better responsiveness.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "more than 7.3 seconds"
+        },
+        {
+         "label": "Average",
+         "range": "3.8 - 7.3 (seconds)"
+        },
+        {
+         "label": "Good",
+         "range": "0 - 3.8 (seconds)"
+        }
+       ],
+       "min": "0",
+       "max": "8",
+       "compare": "less than",
+       "value": "4",
+       "valueId": "google_tti_mobile_val",
+       "unit": "sec"
+      },
+      {
+       "kind": "metric",
+       "id": "google_speed_index_mobile",
+       "checked": true,
+       "device": "mobile",
+       "parts": [
+        "Speed Index"
+       ],
+       "help": "The time (in seconds) showing how quickly content becomes visually complete on mobile; lower values indicate faster rendering.",
+       "bands": [
+        {
+         "label": "Poor",
+         "range": "more than 5.8 seconds"
+        },
+        {
+         "label": "Average",
+         "range": "3.4 - 5.8 (seconds)"
+        },
+        {
+         "label": "Good",
+         "range": "0 - 3.4 (seconds)"
+        }
+       ],
+       "min": "0",
+       "max": "8",
+       "compare": "less than",
+       "value": "4",
+       "valueId": "google_speed_index_mobile_val",
+       "unit": "sec"
+      }
+     ],
+     "devices": true
+    },
+    {
+     "key": "mobile_friendly",
+     "label": "Mobile Friendliness",
+     "checked": true,
+     "title": "Mobile Friendliness",
+     "rows": [
+      {
+       "kind": "text",
+       "text": "This test checks for mobile friendliness of your webpages using Google's Mobile-Friendly Test API. You can read more on Google's mobile friendly test API documentation here."
+      },
+      {
+       "kind": "check",
+       "id": "mobile_friendly",
+       "checked": true,
+       "parts": [
+        "Page should be mobile friendly"
+       ]
+      }
+     ],
+     "note": "No Customisations are available for this test."
+    }
+   ]
+  },
+  {
+   "label": "Best Practices",
+   "tests": [
+    {
+     "key": "gzip_compression",
+     "label": "GZIP Compression",
+     "checked": true,
+     "title": "GZIP Compression",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "is_gzip_compression",
+       "checked": true,
+       "parts": [
+        "The HTML page must have GZIP compression enabled"
+       ]
+      }
+     ],
+     "note": "No Customisations are available for this test."
+    },
+    {
+     "key": "html_compression",
+     "label": "HTML Compression",
+     "checked": true,
+     "title": "HTML Compression",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "is_html_compression",
+       "checked": true,
+       "parts": [
+        "HTML Code should be compressed and minified"
+       ]
+      }
+     ],
+     "note": "No Customisations are available for this test."
+    },
+    {
+     "key": "css_compression",
+     "label": "CSS Compression",
+     "checked": true,
+     "title": "CSS Compression",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "is_css_compression",
+       "checked": true,
+       "parts": [
+        "All external stylesheets must be compressed and minified"
+       ]
+      }
+     ],
+     "note": "No Customisations are available for this test."
+    },
+    {
+     "key": "js_compression",
+     "label": "JS Compression",
+     "checked": true,
+     "title": "JS Compression",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "is_js_compression",
+       "checked": true,
+       "parts": [
+        "All external JavaScript must be compressed and minified"
+       ]
+      }
+     ],
+     "note": "No Customisations are available for this test."
+    },
+    {
+     "key": "css_caching_enable",
+     "label": "CSS Caching",
+     "checked": true,
+     "title": "CSS Caching",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "css_caching_enable",
+       "checked": true,
+       "parts": [
+        "CSS files must have browser caching enabled via appropriate Cache-Control/ETag headers."
+       ]
+      }
+     ],
+     "note": "No Customisations are available for this test."
+    },
+    {
+     "key": "js_caching_enable",
+     "label": "JS Caching",
+     "checked": true,
+     "title": "JS Caching",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "js_caching_enable",
+       "checked": true,
+       "parts": [
+        "JavaScript files must have browser caching enabled via appropriate Cache-Control/ETag headers"
+       ]
+      }
+     ],
+     "note": "No Customisations are available for this test."
+    },
+    {
+     "key": "nested_tables",
+     "label": "Nested Tables",
+     "checked": true,
+     "title": "Nested Tables",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "no_nested_tables",
+       "checked": true,
+       "parts": [
+        "The HTML Page should not have any nested tables."
+       ]
+      }
+     ],
+     "note": "No Customisations are available for this test."
+    },
+    {
+     "key": "page_size",
+     "label": "Page Size",
+     "checked": true,
+     "title": "HTML Page Size",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "page_size",
+       "checked": true,
+       "parts": [
+        "Maximum size of the HTML page should be",
+        {
+         "input": "page_size_val",
+         "value": "100",
+         "type": "number"
+        },
+        "KB"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "frameset",
+     "label": "Frameset",
+     "checked": true,
+     "title": "Frameset",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "no_frameset",
+       "checked": true,
+       "parts": [
+        "Webpage should not be using any frameset tag"
+       ]
+      }
+     ],
+     "note": "No Customisations are available for this test."
+    },
+    {
+     "key": "broken_links",
+     "label": "Broken Links",
+     "checked": true,
+     "title": "Broken Links",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "broken_links",
+       "checked": true,
+       "parts": [
+        "Check for all broken links(links that do not have 200 status code)"
+       ]
+      },
+      {
+       "kind": "check",
+       "id": "broken_links_exclude_urls",
+       "checked": false,
+       "parts": [
+        "Exclude specific URLs from broken links check"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Security",
+   "tests": [
+    {
+     "key": "is_safe_browsing",
+     "label": "Safe browsing",
+     "checked": true,
+     "title": "Safe Browsing",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "is_safe_browsing",
+       "checked": true,
+       "parts": [
+        "The website must not be flagged by Google Safe Browsing for malware, phishing, deceptive, or harmful content."
+       ]
+      }
+     ],
+     "note": "No Customisations are available for this test."
+    },
+    {
+     "key": "cross_origin_links",
+     "label": "Unsafe Cross Origin Links",
+     "checked": true,
+     "title": "Unsafe Cross Origin Links",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "cross_origin_links",
+       "checked": true,
+       "parts": [
+        "Cross-origin links that open in a new tab (target=\"_blank\") must include rel=\"noopener noreferrer\" to prevent window.opener tabnabbing and related security risks."
+       ]
+      }
+     ],
+     "note": "No Customisations are available for this test."
+    },
+    {
+     "key": "protocol_relative_resource",
+     "label": "Protocol Relative Resource Links",
+     "checked": true,
+     "title": "Protocol Relative Resource Links",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "protocol_relative_resource",
+       "checked": true,
+       "parts": [
+        "Don’t use // links. Always use full HTTPS URLs so resources load securely and consistently."
+       ]
+      }
+     ],
+     "note": "No Customisations are available for this test."
+    },
+    {
+     "key": "content_security_policy_header",
+     "label": "Content Security Policy Header",
+     "checked": true,
+     "title": "Content Security Policy Header",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "content_security_policy_header",
+       "checked": true,
+       "parts": [
+        "The site must include a CSP header that restricts where scripts and other resources can load from, helping prevent cross-site scripting and similar attacks."
+       ]
+      }
+     ],
+     "note": "No Customisations are available for this test."
+    },
+    {
+     "key": "x_frame_options_header",
+     "label": "X Frame Options Header",
+     "checked": true,
+     "title": "X Frame Options Header",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "x_frame_options_header",
+       "checked": true,
+       "parts": [
+        "The site must send an X-Frame-Options header to prevent the page from being embedded on other sites and reduce clickjacking risk."
+       ]
+      }
+     ],
+     "note": "No Customisations are available for this test."
+    },
+    {
+     "key": "hsts_header",
+     "label": "HSTS Header",
+     "checked": true,
+     "title": "HSTS Header",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "hsts_header",
+       "checked": true,
+       "parts": [
+        "The site must send an HSTS header to force HTTPS for all future requests, helping prevent downgrade attacks"
+       ]
+      }
+     ],
+     "note": "No Customisations are available for this test."
+    },
+    {
+     "key": "bad_content_type",
+     "label": "Bad content Type",
+     "checked": true,
+     "title": "Bad Content Type",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "bad_content_type",
+       "checked": true,
+       "parts": [
+        "Pages and files must be served with the correct Content-Type header."
+       ]
+      }
+     ],
+     "note": "No Customisations are available for this test."
+    },
+    {
+     "key": "ssl_certificate_enable",
+     "label": "SSL Certificate",
+     "checked": true,
+     "title": "SSL Certificate",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "ssl_certificate_enable",
+       "checked": true,
+       "parts": [
+        "The site must use a valid, non-expired SSL/TLS certificate from a trusted authority that matches the domain and is correctly installed (no mixed-content errors)."
+       ]
+      }
+     ],
+     "note": "No Customisations are available for this test."
+    },
+    {
+     "key": "folder_browsing_enable",
+     "label": "Directory Browsing",
+     "checked": true,
+     "title": "Directory Browsing",
+     "rows": [
+      {
+       "kind": "check",
+       "id": "folder_browsing_enable",
+       "checked": true,
+       "parts": [
+        "Folder listing must be disabled so visitors cannot view server directories."
+       ]
+      }
+     ],
+     "note": "No Customisations are available for this test."
+    }
+   ]
+  }
+ ],
+ "http": {
+  "intro": "A page with the following HTTP Status codes should be considered a pass.",
+  "allowed": [
+   "200",
+   "301",
+   "302"
+  ],
+  "groups": [
+   {
+    "label": "Successful responses",
+    "codes": [
+     {
+      "code": "200",
+      "text": "OK"
+     },
+     {
+      "code": "201",
+      "text": "Created"
+     },
+     {
+      "code": "202",
+      "text": "Accepted"
+     },
+     {
+      "code": "203",
+      "text": "Non-Authoritative Information"
+     },
+     {
+      "code": "204",
+      "text": "No Content"
+     },
+     {
+      "code": "205",
+      "text": "Reset Content"
+     },
+     {
+      "code": "206",
+      "text": "Partial Content"
+     },
+     {
+      "code": "207",
+      "text": "Multi-Status"
+     },
+     {
+      "code": "208",
+      "text": "Already Reported"
+     },
+     {
+      "code": "226",
+      "text": "IM Used"
+     }
+    ]
+   },
+   {
+    "label": "Informational responses",
+    "codes": [
+     {
+      "code": "100",
+      "text": "Continue"
+     },
+     {
+      "code": "101",
+      "text": "Switching Protocols"
+     },
+     {
+      "code": "102",
+      "text": "Processing"
+     }
+    ]
+   },
+   {
+    "label": "Redirection messages",
+    "codes": [
+     {
+      "code": "300",
+      "text": "Multiple Choices"
+     },
+     {
+      "code": "301",
+      "text": "Moved Permanently"
+     },
+     {
+      "code": "302",
+      "text": "Found"
+     },
+     {
+      "code": "303",
+      "text": "See Other"
+     },
+     {
+      "code": "304",
+      "text": "Not Modified"
+     },
+     {
+      "code": "305",
+      "text": "Use Proxy"
+     },
+     {
+      "code": "306",
+      "text": "Switch Proxy"
+     },
+     {
+      "code": "307",
+      "text": "Temporary Redirect"
+     },
+     {
+      "code": "308",
+      "text": "Permanent Redirect"
+     }
+    ]
+   },
+   {
+    "label": "Client error responses",
+    "codes": [
+     {
+      "code": "400",
+      "text": "Bad Request"
+     },
+     {
+      "code": "401",
+      "text": "Unauthorized"
+     },
+     {
+      "code": "402",
+      "text": "Payment Required"
+     },
+     {
+      "code": "403",
+      "text": "Forbidden"
+     },
+     {
+      "code": "404",
+      "text": "Not Found"
+     },
+     {
+      "code": "405",
+      "text": "Method Not Allowed"
+     },
+     {
+      "code": "406",
+      "text": "Not Acceptable"
+     },
+     {
+      "code": "407",
+      "text": "Proxy Authentication Required"
+     },
+     {
+      "code": "408",
+      "text": "Request Timeout"
+     },
+     {
+      "code": "409",
+      "text": "Conflict"
+     },
+     {
+      "code": "410",
+      "text": "Gone"
+     },
+     {
+      "code": "411",
+      "text": "Length Required"
+     },
+     {
+      "code": "412",
+      "text": "Precondition Failed"
+     },
+     {
+      "code": "413",
+      "text": "Payload Too Large"
+     },
+     {
+      "code": "414",
+      "text": "URI Too Long"
+     },
+     {
+      "code": "415",
+      "text": "Unsupported Media Type"
+     },
+     {
+      "code": "416",
+      "text": "Range Not Satisfiable"
+     },
+     {
+      "code": "417",
+      "text": "Expectation Failed"
+     },
+     {
+      "code": "418",
+      "text": "I'm a teapot"
+     },
+     {
+      "code": "421",
+      "text": "Misdirected Request"
+     },
+     {
+      "code": "422",
+      "text": "Unprocessable Entity"
+     },
+     {
+      "code": "423",
+      "text": "Locked"
+     },
+     {
+      "code": "424",
+      "text": "Failed Dependency"
+     },
+     {
+      "code": "425",
+      "text": "Too Early"
+     },
+     {
+      "code": "426",
+      "text": "Upgrade Required"
+     },
+     {
+      "code": "428",
+      "text": "Precondition Required"
+     },
+     {
+      "code": "429",
+      "text": "Too Many Requests"
+     },
+     {
+      "code": "431",
+      "text": "Request Header Fields Too Large"
+     },
+     {
+      "code": "451",
+      "text": "Unavailable For Legal Reasons"
+     }
+    ]
+   },
+   {
+    "label": "Server error responses",
+    "codes": [
+     {
+      "code": "500",
+      "text": "Internal Server Error"
+     },
+     {
+      "code": "501",
+      "text": "Not Implemented"
+     },
+     {
+      "code": "502",
+      "text": "Bad Gateway"
+     },
+     {
+      "code": "503",
+      "text": "Service Unavailable"
+     },
+     {
+      "code": "504",
+      "text": "Gateway Timeout"
+     },
+     {
+      "code": "505",
+      "text": "HTTP Version Not Supported"
+     },
+     {
+      "code": "506",
+      "text": "Variant Also Negotiates"
+     },
+     {
+      "code": "507",
+      "text": "Insufficient Storage"
+     },
+     {
+      "code": "508",
+      "text": "Loop Detected"
+     },
+     {
+      "code": "510",
+      "text": "Not Extended"
+     },
+     {
+      "code": "511",
+      "text": "Network Authentication Required"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "slug": "unsafe-cross-origin-links-test",
+ "title": "Unsafe Cross-Origin Links Tester: New-Tab Safety Checks | Webqa",
+ "description": "Detect external links that open in a new tab without protection. Ensure rel=\"noopener noreferrer\" is set to prevent tabnabbing. Get Pass/Fail results and export findings.",
+ "ogImage": "tools/unsafe-cross-origin-links-test.png",
+ "faqTitle": "FAQs on Unsafe Cross Origin Links",
+ "sections": [
+  {
+   "id": "summary",
+   "title": "Quick summary"
+  },
+  {
+   "id": "what-are-unsafe-cross-origin-links",
+   "title": "What Are Unsafe Cross Origin Links?"
+  },
+  {
+   "id": "how-does-reverse-tabnabbing-work",
+   "title": "How Does Reverse Tabnabbing Work?"
+  },
+  {
+   "id": "some-situations-when-unsafe-cross-origin-links-are-generated",
+   "title": "Some Situations when Unsafe Cross Origin Links are Generated"
+  },
+  {
+   "id": "best-practices-for-external-links-that-open-in-a-new-tab",
+   "title": "Best Practices for External Links That Open in a New Tab"
+  }
+ ],
+ "faqs": [
+  {
+   "q": "What are unsafe cross-origin links?",
+   "a": "They are external links that open in a new tab using target=\"_blank\" but do not include rel=\"noopener\" (or rel=\"noreferrer\"). Without these, the new page may access window.opener and potentially manipulate the original tab."
+  },
+  {
+   "q": "What does “cross-origin” mean in this context?",
+   "a": "Cross-origin means the link points to a different origin than your site—typically a different domain (and sometimes a different protocol or port). External domains are considered cross-origin."
+  },
+  {
+   "q": "What is reverse tabnabbing?",
+   "a": "Reverse tabnabbing is a security issue where a page opened via target=\"_blank\" can use window.openerto redirect the original page to a phishing or malicious URL."
+  },
+  {
+   "q": "How do I fix unsafe cross-origin links?",
+   "a": "Add rel=\"noopener\" to external links that use target=\"_blank\". For example: &lt;a href=\"https://example.com\" target=\"_blank\" rel=\"noopener\"&gt;Example&lt;/a&gt;."
+  },
+  {
+   "q": "Is noopener enough, or should I also use noreferrer?",
+   "a": "noopener is enough to prevent the main security risk by blocking access to window.opener. Add noreferrer when you also want to prevent referrer data from being sent to the destination site (privacy benefit)."
+  },
+  {
+   "q": "Will adding rel=\"noopener\" change how the link works for users?",
+   "a": "No. The link will still open in a new tab as expected. The change is mainly a behind-the-scenes security improvement."
+  },
+  {
+   "q": "Do I need to add noopener to internal links that open in a new tab?",
+   "a": "The biggest risk is with cross-origin (external) pages. However, many teams standardize rel=\"noopener\" on all target=\"_blank\" links for consistency."
+  },
+  {
+   "q": "Why do audit tools flag these links?",
+   "a": "Because unsafe target=\"_blank\" links are a known security best practice issue. Many audits (including Lighthouse-style checks) detect missing noopener/noreferrer on cross-origin links."
+  }
+ ],
+ "html": "<div class=\"summary-box\" id=\"summary\"><h2>Quick summary</h2><p>Unsafe cross origin links usually occur when an external link opens in a new tab using \"target=\"_blank\"\" but does not include rel=\"noopener\" or rel=\"noreferrer\". This can expose your website to a security risk known as <strong>reverse tabnabbing</strong>.</p><ol><li>Links with target=\"_blank\" can give the new page access to \"window.opener\" unless protected.</li><li>This can be abused to redirect your original tab to a phishing or malicious page (also known as reverse tabnabbing).</li><li>Adding \"rel=\"noopener\" prevents the new page from controlling the original page.</li><li>rel=\"noreferrer\" also blocks referrer data. This is helpful for privacy, but may affect analytics attribution in some cases.</li><li>This test identifies unsafe external target=\"_blank\" links so you can fix them quickly and improve security.</li></ol></div><h2 id=\"what-are-unsafe-cross-origin-links\">What Are Unsafe Cross Origin Links?</h2><p>Unsafe cross-origin links are external hyperlinks that open in a new browser tab using <strong>target=\"_blank\"</strong> but do not include protective rel attributes such as noopener or noreferrer.</p><p>When these attributes are missing, the newly opened page can gain access to the original page through the \"window.opener\" object. This creates a potential security risk, especially when linking to third-party or untrusted domains.</p><p>Because the hyperlink points to a different origin (in this case origin refers to the domain name), the risk is referred to as a \"cross-origin\" issue and can be exploited through techniques like reverse tabnabbing.</p><h4>Example of an unsafe cross-origin link:</h4><div class=\"code-block\"><pre><code>&lt;a\n href=\"https://external-site.com\"\n target=\"_blank\"\n&gt;\nVisit External Site\n&lt;/a&gt;</code></pre><button type=\"button\" aria-label=\"Copy code\" data-copy><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M5 15V6a2 2 0 0 1 2-2h9\"/></svg><span data-copy-label>Copy</span></button></div><figure><img src=\"/tool-articles/unsafe-cross-origin-links-cover.webp\" width=\"1536\" height=\"655\" alt=\"Unsafe cross origin links definition\" loading=\"lazy\" class=\"zoomable\"></figure><p>In this example, the external page opens in a new tab and can potentially manipulate the original page because no rel=\"noopener\" or rel=\"noreferrer\" attribute is present.</p><h4>Safer version of the same link:</h4><div class=\"code-block\"><pre><code>&lt;a\n href=\"https://external-site.com\"\n target=\"_blank\"\n rel=\"noopener\"\n&gt;\nVisit External Site\n&lt;/a&gt;</code></pre><button type=\"button\" aria-label=\"Copy code\" data-copy><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"9\" width=\"11\" height=\"11\" rx=\"2\"/><path d=\"M5 15V6a2 2 0 0 1 2-2h9\"/></svg><span data-copy-label>Copy</span></button></div><p>Adding rel=\"noopener\" breaks the connection between the two tabs, preventing the external page from accessing or redirecting the original page.</p><h2 id=\"how-does-reverse-tabnabbing-work\">How Does Reverse Tabnabbing Work?</h2><p>Reverse tabnabbing takes advantage of the relationship between an original\n  page and a page opened in a new browsing context. If the destination page\n  receives a reference to the original page through <strong>window.opener</strong>, it\n  may be able to navigate that original page.</p><div class=\"note-box\"><p><strong>Here is how reverse tabnapping works through a sequence - </strong></p><ol><li>A visitor is on your website and clicks an external link.</li><li>The link opens the external destination in a new tab using\n      <strong>target=\"_blank\"</strong>.</li><li>In older or incorrectly configured browsing environments, the new page\n      may have access to <strong>window.opener</strong>.</li><li>A compromised or malicious destination could attempt to navigate the\n      original tab to a phishing page.</li><li>Because the visitor originally trusted the first website, the redirected\n      page may appear more convincing.</li></ol></div><figure><img src=\"/tool-articles/reverse-tabnapping.webp\" width=\"1536\" height=\"562\" alt=\"Unsafe cross origin links reverse tabnapping\" loading=\"lazy\" class=\"zoomable\"></figure><p>The protection provided by <strong>rel=\"noopener\"</strong> is designed to prevent the\n  newly opened page from receiving this opener relationship.</p><h3>Do we \"Always\" Need to Open External Links in a New Tab?</h3><p>Not necessarily. Opening a link in a new tab should be a deliberate user\n  experience decision rather than a default rule for every external link.</p><p>Standard links normally open in the current browsing context, allowing users\n  to use the browser's Back button to return to the previous page. A new tab\n  can be useful when users need to keep the current page open while consulting\n  another resource.</p><ul><li><strong>Use a new tab when:</strong> the user benefits from keeping the current workflow open.</li><li><strong>Use the current tab when:</strong> the destination is simply the next step in the user's journey.</li><li><strong>Avoid unnecessary new tabs:</strong> especially when many links on the same page open separate tabs.</li></ul><p>The goal is to balance security, privacy, accessibility, and user\n  experience rather than opening every external link in a new tab.</p><h2 id=\"some-situations-when-unsafe-cross-origin-links-are-generated\">Some Situations when Unsafe Cross Origin Links are Generated</h2><p>Unsafe link patterns often appear because links are generated by different\n  parts of a website rather than through a single reusable component.</p><ul><li><strong>Manually added external links</strong> — A developer adds\n    target=\"_blank\" but forgets the appropriate rel\n    attribute. This is the most common reason, and the explanation here is a human oversight or lack of awareness of using the correct rel attributes.</li><li><strong>CMS generated links</strong> — Content editors or plugins automatically add\n    new tab behavior without applying the site's preferred security pattern.</li><li><strong>Third party website widgets</strong> — Embedded components generate external links\n    independently of the site's normal templates.</li><li><strong>User generated content</strong> — Comments, profiles, forums, or other\n    areas allow users to submit external URLs. These systems may not always add the appropriate rel attributes to prevent unsafe cross origin external links.</li><li><strong>Reusable UI components</strong> — Buttons, cards, navigation components, or\n    promotional blocks may use different link patterns.</li><li><strong>JavaScript created windows</strong> — Links opened through\n    <code>window.open()</code> require their own opener handling. If proper rel attributes are not added to Javascript code, sometimes it may result in the creation of unsafe cross origin links.</li></ul><h2 id=\"best-practices-for-external-links-that-open-in-a-new-tab\">Best Practices for External Links That Open in a New Tab</h2><p>Opening external links in a new tab can be helpful in some situations, for example, when you’re sending\n  users to documentation, partner sites, or references and want them to keep your page open. However, using\n  target=\"_blank\" without the right security attributes can expose your site to risks like reverse\n  tabnabbing. The good news: the fix is simple, and the best practices are easy to standardize.</p><ul><li><strong>Always pair target=\"_blank\" with rel=\"noopener\"</strong> -  This prevents the newly opened page from accessing window.opener and protects the original tab.</li><li><strong>Use rel=\"noopener noreferrer\" when privacy matters</strong> - noreferrer also blocks referrer data from being passed to the destination website, which can be useful for login, account, admin, or sensitive pages.</li><li><strong>Don’t open new tabs unnecessarily</strong> - Use target=\"_blank\" only when it genuinely improves user experience. Overuse of target=\"_blank\" can feel disruptive and annoying, especially on mobile devices.</li><li><strong>Fix it in website templates and front end components (not page by page)</strong> - If your website uses reusable UI components for buttons and links, update the component once so the improvement applies everywhere.</li><li><strong>Be careful with user generated links</strong> - If links can be posted by users (comments, forums, profiles), sanitize and automatically enforce safe rel attributes on the server side.</li><li><strong>Re-test after updates</strong> - After implementing changes, run this test again to ensure there are no remaining unsafe external links on the page.</li></ul><p>A secure external link is still a great user experience. With a consistent approach to rel=\"noopener\"(and noreferrer when needed), you can keep your website safer without changing how users interact with links.</p>"
+}

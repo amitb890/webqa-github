@@ -1,0 +1,60 @@
+{
+ "slug": "x-frame-options-header-test",
+ "title": "X-Frame-Options Header Tester: Clickjacking Protection | Webqa",
+ "description": "Check if a page sends the X-Frame-Options header (DENY or SAMEORIGIN) to prevent embedding on other sites. Get clear Pass/Fail results and export findings.",
+ "ogImage": "tools/x-frame-options-header-test.png",
+ "faqTitle": "FAQs on X Frame Options Header Test",
+ "sections": [
+  {
+   "id": "summary",
+   "title": "Quick summary"
+  },
+  {
+   "id": "what-is-the-x-frame-options-header-and-how-does-it-work",
+   "title": "What Is the X Frame Options Header and How Does It Work?"
+  },
+  {
+   "id": "x-frame-options-header-directives",
+   "title": "X Frame Options Header Directives"
+  },
+  {
+   "id": "x-frame-options-vs-csp-frame-ancestors",
+   "title": "X Frame Options vs CSP frame ancestors"
+  }
+ ],
+ "faqs": [
+  {
+   "q": "What does X-Frame-Options protect against?",
+   "a": "X-Frame-Options helps protect against clickjacking attacks, where a malicious website may embed your page in an iframe to trick users into clicking something they didn’t intend to."
+  },
+  {
+   "q": "Which is better: DENY or SAMEORIGIN?",
+   "a": "DENY is the strongest option because it blocks all framing, even by your own webpages. SAMEORIGIN is useful when your site legitimately needs to embed its own pages within the same domain but you want to restrict embedding from other domains."
+  },
+  {
+   "q": "What is ALLOW-FROM and should I use it?",
+   "a": "ALLOW-FROM was intended to allow framing from a specific URL, but it has limited support and is considered obsolete. If you need to allow specific domains, use Content-Security-Policy (CSP) frame-ancestors instead."
+  },
+  {
+   "q": "Can I allow my page to be embedded on a partner domain?",
+   "a": "Yes, but X-Frame-Options is not ideal for allowlisting. The recommended approach is to use CSP frame-ancestors, which supports reliable allowlists across modern browsers."
+  },
+  {
+   "q": "Do I need CSP frame-ancestors if I already use X-Frame-Options?",
+   "a": "Not always. X-Frame-Options is often enough for basic protection. However, frame-ancestors is more flexible and is considered the modern best practice, especially when you need to allow trusted third-party embeds."
+  },
+  {
+   "q": "Why is my iframe not working?",
+   "a": "If the embedded page sends X-Frame-Options: DENY, it cannot be framed anywhere. If it sends SAMEORIGIN, it can only be framed by pages from the same origin. In both cases, browsers will block the iframe if the embedding page isn’t allowed."
+  },
+  {
+   "q": "Should I enable framing protection on all pages?",
+   "a": "Most websites should protect sensitive pages like login, account, checkout, and admin areas. For public content that must be embedded (like widgets or docs), use CSP frame-ancestors to allow only trusted domains."
+  },
+  {
+   "q": "Can this header break legitimate embeds on my own site?",
+   "a": "Yes. If you use DENY, even your own site can’t embed the page. If your site requires internal embedding, SAMEORIGIN is usually the better choice."
+  }
+ ],
+ "html": "<div class=\"summary-box\" id=\"summary\"><h2>Quick summary</h2><p>An X Frame Options Header Test checks whether your website sends the \"X-Frame-Options\" response header to control if your pages can be embedded inside an iframe.</p><ol><li>X Frame Options helps protects your website from clickjacking attacks by restricting framing.</li><li>The two primary values are \"DENY\" (block all framing) and \"SAMEORIGIN\" (allow only same-origin framing).</li><li>The \"ALLOW-FROM\" directive is obsolete and is generally not recommended to be used.</li><li>Modern best practice is to use \"Content-Security-Policy: frame-ancestors\" for more flexible control, often alongside X-Frame-Options for ensuring maximum compatibility.</li><li>This tool helps you confirm whether the header is present or not, correctly configured, and aligned with your embedding needs.</li></ol></div><h2 id=\"what-is-the-x-frame-options-header-and-how-does-it-work\">What Is the X Frame Options Header and How Does It Work?</h2><p>The X Frame Options header is a browser security mechanism that controls whether a webpage is allowed to be displayed inside a frame or iframe.</p><p>Its primary purpose is to protect websites from clickjacking attacks, where a malicious site embeds your webpage in a hidden or deceptive iframe and tricks users into clicking buttons, links, or controls they didn’t intend to interact with.</p><p>When a browser attempts to load a page inside an iframe, it checks the \"X Frame Options response header\" sent by the embedded page. Based on the directive set in that header, the browser decides whether to allow or block the page from being displayed in the iframe.</p><p>If framing is not allowed, the browser prevents the page from rendering inside the iframe entirely. If framing is restricted to the same origin, the browser allows it only when the parent page comes from the same protocol, domain, and port.</p><figure><img src=\"/tool-articles/x-frame-options.webp\" width=\"1536\" height=\"655\" alt=\"X Frame Options\" loading=\"lazy\" class=\"zoomable\"></figure><p>Because this protection is enforced directly by the browser, it remains effective even if an attacker controls the page that is attempting to embed your site. This makes X Frame Options a reliable defense against UI redress and framing based attacks.</p><h2 id=\"x-frame-options-header-directives\">X Frame Options Header Directives</h2><p>The X Frame Options header supports a few directives that determine whether your pages can be embedded inside an iframe. Choosing the right value depends on whether you want to block all framing, allow framing only on your own website, or allow specific external domains to embed your website as an iFrame.</p><h4>1. DENY</h4><p>The DENY directive blocks the webpage from being framed by any website, including your own website.</p><p><strong>Best for:</strong> Login pages, checkout pages, admin panels, account settings, and any page where a user can take sensitive actions.</p><h4>2. SAMEORIGIN</h4><p>SAMEORIGIN allows the page to be framed only by pages from the same origin (same protocol, domain, and port).</p><p><strong>Best for:</strong> Sites that legitimately embed their own webpages within their own domain, such as internal dashboards or embedded sections of the same website on other pages. If you want to retain the absolute control of embedded your own webpages within your website and do not want to allow any other website to be able to embed your webpage, use this directive.</p><h4>3. ALLOW-FROM</h4><p>ALLOW-FROM attempts to allow framing only from a specific URL, but browser support is limited and it’s considered obsolete in modern web development implementations.</p><p>If you need to allow framing from specific trusted partner domains, the recommended approach is to use \"Content-Security-Policy: frame-ancestors\", which provides reliable allow listing across modern browsers.</p><h2 id=\"x-frame-options-vs-csp-frame-ancestors\">X Frame Options vs CSP frame ancestors</h2><p>X Frame Options is a widely supported security header that helps prevent clickjacking by restricting whether your pages can be embedded in an iframe. However, it has certain limitations especially if you need to allow framing from specific external domains.</p><p>That’s where Content Security Policy (CSP) header comes in. CSP includes a directive called \"frame-ancestors\", which provides more flexible and modern control over who can embed your pages.</p><ol><li><strong>X Frame Options</strong> is simple and commonly used, but it mainly supports DENY and SAMEORIGIN and does not reliably support allowlists across browsers.</li><li><strong>CSP frame ancestors</strong> lets you define an allowlist of trusted domains that can frame your content, making it better for partner embeds and complex setups.</li></ol><div class=\"note-box is-bad\"><p><strong>Important:</strong></p><p>If you want framing protection using Content Security Policy, you must explicitly set frame-ancestors. It is not automatically covered by other CSP directives.</p></div><p>It is recommended to use CSP frame ancestors when you need precise control especially allowlisting, and keep X Frame Options as a compatibility layer where appropriate.</p>"
+}

@@ -1,0 +1,14 @@
+{
+ "slug": "using-the-free-seo-tools",
+ "category": "tools",
+ "title": "Using the free SEO tools",
+ "excerpt": "Check up to 100 URLs at once with any of the free tools.",
+ "tags": [
+  "Tools"
+ ],
+ "sample": true,
+ "status": "published",
+ "updated": "2026-11-14",
+ "html": "<p>The free tools check one thing, such as meta titles or images, on the pages you choose.</p><ol><li>Open <a href=\"/tools\">Tools</a> and pick a tool.</li><li>Paste up to 100 URLs, one per line.</li><li>Click <strong>Test now</strong> and wait for the results table.</li></ol>",
+ "faqs": []
+}

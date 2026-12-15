@@ -1,0 +1,15 @@
+{
+ "slug": "sign-up-with-google",
+ "category": "creating-an-account",
+ "title": "Signing up with Google",
+ "excerpt": "Use your Google account instead of a password.",
+ "tags": [
+  "Creating an Account",
+  "Login"
+ ],
+ "sample": true,
+ "status": "published",
+ "updated": "2026-11-14",
+ "html": "<p>Click <strong>Continue with Google</strong> on the sign-up or login form and choose your Google account. Webqa creates your account with the same email address.</p>",
+ "faqs": []
+}

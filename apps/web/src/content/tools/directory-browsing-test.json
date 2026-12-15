@@ -1,0 +1,60 @@
+{
+ "slug": "directory-browsing-test",
+ "title": "Directory Browsing Tester: Disable Folder Listing | Webqa",
+ "description": "Check if server directory listing is exposed. Ensure visitors cannot view folder contents. Get clear Pass/Fail results and export findings for quick fixes.",
+ "ogImage": "tools/directory-browsing-test.png",
+ "faqTitle": "FAQs on Directory Browsing",
+ "sections": [
+  {
+   "id": "summary",
+   "title": "Quick summary"
+  },
+  {
+   "id": "what-is-directory-browsing",
+   "title": "What is Directory Browsing?"
+  },
+  {
+   "id": "why-directory-browsing-is-a-security-risk",
+   "title": "Why Directory Browsing is a Security Risk"
+  },
+  {
+   "id": "do-s-and-don-ts",
+   "title": "Do’s and Don’ts"
+  }
+ ],
+ "faqs": [
+  {
+   "q": "Is directory browsing the same as a file being publicly accessible?",
+   "a": "No. A file can be publicly accessible even when directory browsing is disabled if someone knows or discovers its exact URL. Directory browsing makes discovery easier by automatically displaying a list of files and folders within a directory."
+  },
+  {
+   "q": "Why is directory browsing considered a security risk?",
+   "a": "An exposed directory can reveal filenames, folder structures, backups, logs, exports, scripts, and other resources that were not intended to be browsed publicly. This information can help attackers understand the website and locate potentially sensitive files."
+  },
+  {
+   "q": "How can I tell if directory browsing is enabled?",
+   "a": "Visit a directory URL that does not contain a default index document. If the server displays an automatically generated file listing, directory browsing is enabled for that directory. A 403 response or a normal application page generally indicates that the listing is not being displayed."
+  },
+  {
+   "q": "Is directory listing always a problem?",
+   "a": "Not necessarily. Directory listing can be intentionally enabled for a controlled public download directory. However, for most websites, exposing arbitrary server directories is unnecessary and increases the risk of unintentionally revealing files or information."
+  },
+  {
+   "q": "Can search engines index exposed directory listings?",
+   "a": "Yes. If a directory listing is publicly accessible and discoverable, search engines may be able to crawl the directory URL and potentially discover individual files linked from it. Preventing unwanted public access is preferable to relying only on search-engine directives."
+  },
+  {
+   "q": "Does adding an index.html file disable directory browsing?",
+   "a": "It can prevent an automatic directory listing when the web server is configured to serve index.html as the default document. However, the more reliable long-term approach is to disable directory listing at the server or hosting configuration level unless it is intentionally required."
+  },
+  {
+   "q": "What should I do if I find an exposed directory?",
+   "a": "Disable directory listing for the affected directory or, preferably, configure the server so unintended directories cannot be browsed. Then review the exposed files and remove or restrict anything sensitive, such as backups, logs, exports, temporary files, or configuration data."
+  },
+  {
+   "q": "Should I check staging websites and subdomains for directory browsing?",
+   "a": "Yes. Staging environments, development servers, upload directories, backup folders, and less frequently used subdomains can be overlooked during security reviews. Check them as well, particularly if they are publicly reachable."
+  }
+ ],
+ "html": "<div class=\"summary-box\" id=\"summary\"><h2>Quick summary</h2><p>Directory browsing, sometimes also referred to as \"directory listing\",\n        happens when a web server shows a public list of files and folders kept\n        in a directory of a website, instead of serving a webpage when that\n        folder URL is requested in a visitor's browser.</p><ol><li>If directory browsing is enabled, anyone can visit URLs like\n          <code>/images/</code> or <code>/uploads/</code> and see what files\n          are stored in that folder.</li><li>This can expose sensitive files and reveal your website's server\n          structure to attackers.</li><li>Disabling directory listing is a common baseline security best\n          practice for most websites.</li></ol></div><h2 id=\"what-is-directory-browsing\">What is Directory Browsing?</h2><p>Directory browsing is a server behavior where requesting a folder path\n      displays an automatically generated \"index\" of the content of that\n      folder.</p><p>Here is how it looks in a web browser when directory browsing is enabled\n      on a website.</p><figure><img src=\"/tool-articles/directory-browsing.webp\" width=\"725\" height=\"453\" alt=\"Directory browsing Enabled\" loading=\"lazy\" class=\"zoomable\"></figure><p>For example, if someone visits\n      <code>https://example.com/back-up/</code> and there is no\n      <code>index.html</code>, <code>index.php</code>, or another default\n      document present, the web server may show the entire content of the\n      folder to the user in the browser.</p><p>The content of the folder would usually start with a heading such as\n      \"Index of /path-of-folder\", below which the files and folders residing\n      in that directory are displayed.</p><p>Even if you never intended to show the files and folders publicly, they\n      can still be discoverable because directory listing is enabled on the\n      web server and has not been disabled.</p><p>On the other hand, if the website returns a <code>403 Forbidden</code>\n      response or serves a proper page instead of a file listing, directory\n      browsing is likely disabled for that directory.</p><p>In addition to revealing the files and folders of a website, directory\n      listing may also allow people to download files through clickable links.\n      Depending on the server, visitors may also see information such as file\n      sizes and last-modified dates.</p><h2 id=\"why-directory-browsing-is-a-security-risk\">Why Directory Browsing is a Security Risk</h2><p>Directory listings can create real problems even if the files appear\n      harmless. An exposed directory gives visitors a convenient map of files\n      that were never intended to be publicly browsable.</p><p>Given below are the top reasons why directory browsing or directory\n      listing is considered a significant security risk for websites.</p><ol><li><strong>Exposure of your website's file structure</strong> -\n        Directory browsing exposes the directory structure of your website and\n        allows anyone to browse through different directories. In some\n        situations, visitors may see important folders such as backups, logs,\n        or exports, which can create a significant security risk.</li><li><strong>Easier attacks</strong> -\n        Attackers can quickly discover upload folders, scripts, configuration\n        files, or outdated assets. This gives them additional information that\n        may help them identify other weaknesses.</li><li><strong>Unintended downloads</strong> -\n        Private documents, temporary files, backups, or exports can become\n        publicly accessible if they are stored inside a browsable directory.</li><li><strong>Compliance and privacy risk</strong> -\n        Accidental exposure of sensitive information may create privacy,\n        contractual, or regulatory problems.</li></ol><h2 id=\"do-s-and-don-ts\">Do’s and Don’ts</h2><div class=\"dos\"><div><h3><span class=\"dos-mark is-do\" aria-hidden=\"true\">✓</span>Do’s</h3><ul><li><strong>Disable directory listing</strong> -\n          Disable directory browsing site-wide unless you have a specific\n          reason to expose a directory listing.</li><li><strong>Allow browsing only when intended</strong> -\n          If directory listing is genuinely required, enable it only for a\n          dedicated directory containing files that are intentionally public.</li><li><strong>Add index files where appropriate</strong> -\n          An <code>index.html</code>, <code>index.php</code>, or other default\n          document can prevent a directory from displaying an automatically\n          generated listing on many server configurations.</li><li><strong>Re-test after migrations</strong> -\n          Server moves, CDN changes, hosting changes, and configuration updates\n          can accidentally re-enable directory listing.</li></ul></div><div><h3><span class=\"dos-mark is-dont\" aria-hidden=\"true\">✕</span>Don’ts</h3><ul><li><strong>Don’t assume no one will find it</strong> -\n          People can guess common folder paths and check what is inside if\n          directory browsing is enabled.</li><li><strong>Don't keep sensitive files in public directories</strong> -\n          Avoid storing backups, logs, exports, configuration files, or other\n          sensitive material inside web-accessible directories.</li><li><strong>Don’t forget subdomains and staging</strong> -\n          Check subdomains, development environments, and staging websites as\n          well, not just the main production environment.</li></ul></div></div>"
+}

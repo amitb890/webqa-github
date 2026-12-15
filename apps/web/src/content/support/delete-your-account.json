@@ -1,0 +1,14 @@
+{
+ "slug": "delete-your-account",
+ "category": "my-account",
+ "title": "Deleting your account",
+ "excerpt": "What happens to your projects and data when you delete your account.",
+ "tags": [
+  "My Account"
+ ],
+ "sample": true,
+ "status": "published",
+ "updated": "2026-11-14",
+ "html": "<p>[To be written by the Webqa team: how to delete an account and what is removed. Check against the privacy policy.]</p>",
+ "faqs": []
+}

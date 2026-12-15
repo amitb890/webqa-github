@@ -1,0 +1,258 @@
+/* The analysis page (src/pages/analysis-report/w/[id].astro). */
+.rp-section { padding-top: 2rem; }
+.is-pass { --st: #4f9a1f; --st-soft: #eef7e6; }
+.is-warn { --st: #c9730a; --st-soft: var(--color-amber-soft); }
+.is-fail { --st: #dc3d35; --st-soft: var(--color-coral-soft); }
+
+/* ---- Summary and health score ---- */
+.rp-top { display: grid; gap: 1.25rem; }
+.rp-summary, .rp-health { padding: 1.5rem; }
+.rp-eyebrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.6rem; color: var(--color-ink); font-size: 0.9375rem; }
+.rp-eyebrow span { color: var(--color-muted); }
+.rp-url { margin-top: 0.6rem; font-size: 1.0625rem; font-weight: 400; letter-spacing: 0; line-height: 1.45; }
+.rp-url a { display: inline-flex; max-width: 100%; align-items: center; gap: 0.5rem; color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-line); text-underline-offset: 4px; }
+.rp-url a:hover { color: var(--color-brand-600); text-decoration-color: currentColor; }
+.rp-url span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.rp-url svg { width: 1rem; height: 1rem; flex: none; color: var(--color-brand-600); }
+.rp-result { margin-top: 2rem; }
+.rp-result-labels { display: flex; justify-content: space-between; color: var(--color-ink); font-size: 1rem; }
+.rp-result-bar { display: flex; height: 3.25rem; margin-top: 0.35rem; border-radius: 0.5rem; background: #ecc9cd; font-size: 1.25rem; font-weight: 700; }
+.rp-result-bar button { display: flex; align-items: center; padding: 0 1rem; font: inherit; cursor: pointer; transition: background-color 0.15s, box-shadow 0.15s; }
+.rp-result-bar .is-passed { min-width: 3.5rem; border-radius: 0.5rem 0 0 0.5rem; background: #d1efd3; color: #4ca64c; }
+.rp-result-bar .is-failed { min-width: 3.5rem; flex: 1; justify-content: flex-end; border-radius: 0 0.5rem 0.5rem 0; background: #ecc9cd; color: #dc4634; }
+.rp-result-bar .is-passed:hover { background: #c1e8c4; }
+.rp-result-bar .is-failed:hover { background: #e7bbc0; }
+/* The side whose tests are being shown. */
+.rp-result-bar .is-passed[aria-pressed="true"] { background: #b4e2b8; box-shadow: inset 0 0 0 2px #5cb85c; }
+.rp-result-bar .is-failed[aria-pressed="true"] { background: #e3aeb4; box-shadow: inset 0 0 0 2px #dc4634; }
+.rp-result-bar button:focus-visible { outline-offset: -3px; }
+/* Download and Share: two matching panels, the same height, with headings and controls on the same lines. */
+.rp-foot { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0.9rem; margin-top: 2rem; }
+.rp-downloads, .rp-share { padding: 0.85rem 1rem 1rem; border-radius: 0.8rem; background: var(--color-page); }
+.rp-downloads { flex: none; }
+.rp-share { min-width: 0; flex: 1 1 20rem; }
+.rp-downloads h2, .rp-share h2 { font-size: 1rem; font-weight: 400; letter-spacing: 0; line-height: 1.4; }
+.rp-share-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; min-height: 2.4rem; margin-top: 0.6rem; }
+.rp-share-link { display: flex; min-width: 0; height: 2.4rem; flex: 1 1 14rem; max-width: 26rem; border: 1px solid var(--color-line); border-radius: 0.6rem; background: #fff; }
+.rp-share-link input { min-width: 0; flex: 1; padding: 0 0.75rem; background: transparent; color: var(--color-body); font-size: 0.875rem; outline: none; text-overflow: ellipsis; }
+.rp-share-link button { display: inline-flex; flex: none; align-items: center; gap: 0.35rem; padding: 0 0.8rem; border-left: 1px solid var(--color-line); color: var(--color-body); font-size: 0.8125rem; cursor: pointer; transition: color 0.15s; }
+.rp-share-link button:hover { color: var(--color-brand-600); }
+.rp-share-link button.is-done { color: var(--color-green-ink); }
+.rp-share-link svg { width: 0.9rem; height: 0.9rem; }
+.rp-share-list { display: flex; gap: 0.4rem; }
+/* Quiet grey marks in a soft rectangle; each takes its brand colour on hover. */
+.rp-share-list a { position: relative; display: grid; width: 2.5rem; height: 2.4rem; place-items: center; border: 1px solid var(--color-line); border-radius: 0.5rem; background: #fff; color: #8a94a6; transition: color 0.15s, border-color 0.15s, background-color 0.15s; }
+.rp-share-list a:hover, .rp-share-list a:focus-visible { border-color: color-mix(in srgb, var(--c) 45%, #fff); background: color-mix(in srgb, var(--c) 6%, #fff); color: var(--c); }
+.rp-share-list svg { width: 1rem; height: 1rem; }
+.rp-download-list { display: flex; height: 2.4rem; align-items: center; gap: 0.5rem; margin-top: 0.6rem; }
+.rp-download-list button { position: relative; padding: 0 0.3rem; border-radius: 0.4rem; cursor: pointer; transition: translate 0.15s, background-color 0.15s; }
+.rp-download-list button:hover { translate: 0 -2px; }
+.rp-download-list svg { display: block; width: auto; height: 2.2rem; }
+.rp-download-list text { fill: #fff; font-size: 8px; font-weight: 700; letter-spacing: 0.02em; }
+/* Name of the download, shown above the icon on hover and keyboard focus. */
+.rp-download-list button::after, .rp-share-list a::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 0.4rem); left: 50%; display: none; padding: 0.3rem 0.6rem; border-radius: 0.4rem; background: #1b2230; color: #fff; font-size: 0.8125rem; line-height: 1.3; white-space: nowrap; translate: -50% 0; }
+.rp-download-list button:first-child::after { left: 0; translate: 0 0; }
+.rp-download-list button:hover::after, .rp-download-list button:focus-visible::after, .rp-share-list a:hover::after, .rp-share-list a:focus-visible::after { display: block; }
+.rp-share-list a:last-child::after { right: 0; left: auto; translate: 0 0; }
+.rp-export-note { margin-top: 0.4rem; color: var(--color-muted); font-size: 0.8125rem; }
+.rp-export-note[hidden] { display: none; }
+
+.rp-health { display: grid; align-content: center; }
+.rp-health h2 { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 1.125rem; letter-spacing: 0; }
+.rp-health .rt-tip-box { top: calc(100% + 0.5rem); left: 0; width: 100%; text-align: left; }
+.rp-gauge { display: block; width: 100%; max-width: 19rem; margin: 0.75rem auto 0; }
+.rp-gauge-label { fill: #fff; font-size: 13.5px; font-weight: 700; letter-spacing: 0.02em; }
+.rp-gauge-score { font-size: 46px; font-weight: 700; }
+/* The needle rests on the score. report.js sweeps it from 0 when the dial first comes into view. */
+.rp-gauge-needle { transform: rotate(var(--needle)); }
+
+/* ---- Controls and tabs ---- */
+.rp-controls { display: flex; min-width: 0; align-items: center; justify-content: flex-end; gap: 0.5rem 1rem; margin: 0 0 0.6rem; font-size: 0.875rem; }
+.rp-controls > :not(.rp-bar-url) { flex: none; }
+/* The tested URL at the left of the bar. It takes no part until the bar is stuck. */
+.rp-bar-url { display: flex; min-width: 0; flex: 0 1 auto; align-items: center; gap: 0.4rem; margin-right: auto; color: var(--color-ink); text-decoration: none; visibility: hidden; opacity: 0; transition: opacity 0.2s; }
+.rp-bar.is-stuck .rp-bar-url { visibility: visible; opacity: 1; }
+.rp-bar-url span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-bar-url svg { width: 0.9rem; height: 0.9rem; flex: none; color: var(--color-brand-600); }
+.rp-bar-url:hover span { color: var(--color-brand-600); text-decoration: underline; text-underline-offset: 3px; }
+.rp-switch { display: inline-flex; align-items: center; gap: 0.55rem; color: var(--color-body); cursor: pointer; }
+.rp-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.rp-switch span { position: relative; width: 2.25rem; height: 1.3rem; border-radius: 99px; background: #c9d1de; transition: background-color 0.15s; }
+.rp-switch span::after { content: ''; position: absolute; top: 0.15rem; left: 0.15rem; width: 1rem; height: 1rem; border-radius: 50%; background: #fff; transition: translate 0.15s; }
+.rp-switch input:checked + span { background: #6aa82e; }
+.rp-switch input:checked + span::after { translate: 0.95rem 0; }
+.rp-switch input:focus-visible + span { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+.rp-expand { padding: 0.35rem 0.8rem; border: 1px solid var(--color-line); border-radius: 0.5rem; background: #fff; color: var(--color-ink); cursor: pointer; }
+.rp-expand:hover { border-color: var(--color-brand-500); color: var(--color-brand-600); }
+
+/* The view controls and the category tabs stay under the site header while the page scrolls
+   (--rp-top is set by report.js). */
+.rp-bar { position: sticky; z-index: 30; top: var(--rp-top, 4.25rem); margin: 1rem -0.5rem 0; padding: 0.5rem 0.5rem 0.6rem; background: var(--color-page); }
+.rp-bar.is-stuck { box-shadow: 0 8px 12px -10px rgb(15 20 30 / 0.3); }
+.rp-tabs { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; }
+.rp-tabs::-webkit-scrollbar { display: none; }
+.rp-tabs button { position: relative; display: flex; flex: none; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.75rem 1rem; border: 1px solid var(--color-line); border-radius: 0.8rem; background: #fff; color: var(--color-ink); cursor: pointer; text-align: left; transition: border-color 0.15s, background-color 0.15s; }
+.rp-tabs button:hover { border-color: var(--color-brand-500); }
+.rp-tab-text { display: grid; font-size: 0.9375rem; font-weight: 500; line-height: 1.3; }
+.rp-tab-text small { color: var(--color-muted); font-size: 0.8125rem; font-weight: 400; }
+.rp-tabs svg { display: none; width: 1.6rem; height: 1.6rem; flex: none; color: var(--color-brand-600); }
+.rp-tabs button:nth-child(2) svg { color: #e08a12; }
+.rp-tabs button:nth-child(3) svg { color: var(--color-teal-ink); }
+.rp-tabs button:nth-child(4) svg { color: #8a4fd3; }
+.rp-tabs button[aria-selected="true"] { border-color: var(--color-brand-600); background: var(--color-brand-600); color: #fff; }
+.rp-tabs button[aria-selected="true"] small { color: rgb(255 255 255 / 0.8); }
+.rp-tabs button[aria-selected="true"] svg { color: #fff; }
+
+/* ---- The list of tests ---- */
+.rp-panel { margin-top: 0.4rem; scroll-margin-top: calc(var(--rp-top, 4.25rem) + var(--rp-bar, 7.5rem) + 0.5rem); }
+.rp-panel .rt:first-of-type > summary { border-radius: 1rem 1rem 0 0; }
+.rp-panel .rt:last-of-type:not([open]) > summary { border-radius: 0 0 1rem 1rem; }
+.rp-panel[hidden] { display: none; }
+.rp-panel-title { padding: 1rem 1.25rem 0.25rem; font-size: 1.125rem; letter-spacing: 0; }
+.js-tabs .rp-panel-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.rp-empty { padding: 1.5rem 1.25rem; color: var(--color-body); font-size: 0.9375rem; }
+.rp-empty[hidden] { display: none; }
+
+.rt + .rt { border-top: 1px solid var(--color-line); }
+.rt[hidden] { display: none; }
+.rt summary { display: flex; align-items: center; gap: 0.7rem; padding: 0.95rem 1.25rem; cursor: pointer; list-style: none; }
+.rt summary::-webkit-details-marker { display: none; }
+.rt summary:hover { background: var(--color-page); }
+.rt[open] > summary { background: var(--color-page); border-bottom: 1px solid var(--color-line); }
+.rt-icon { display: grid; flex: none; color: var(--st); }
+.rt-icon svg { width: 1.4rem; height: 1.4rem; }
+.rt-name { color: var(--color-ink); font-size: 1.0625rem; font-weight: 500; line-height: 1.3; }
+.rt-help { display: grid; width: 1.25rem; height: 1.25rem; flex: none; place-items: center; border: 1px solid #c3cbd8; border-radius: 50%; color: var(--color-muted); font-size: 0.6875rem; line-height: 1; text-decoration: none; }
+.rt-help:hover, .rt-tip.is-open .rt-help { border-color: var(--color-brand-600); color: var(--color-brand-600); }
+/* The tooltip is placed against the whole row, not the "?", so it always fits the screen. */
+.rt summary { position: relative; }
+.rt-tip { display: inline-flex; flex: none; }
+.rt-help { cursor: help; }
+.rt-tip-box { position: absolute; z-index: 20; top: calc(100% - 0.35rem); left: 1.25rem; display: none; width: min(26rem, 100% - 2.5rem); padding: 0.85rem 1rem; border-radius: 0.75rem; background: #1b2230; box-shadow: 0 12px 30px rgb(15 20 30 / 0.25); color: #dfe5ee; font-size: 0.875rem; font-weight: 400; line-height: 1.5; cursor: default; }
+/* An invisible bridge between the "?" and the box, so the pointer can reach "Learn more". */
+.rt-tip-box::before { content: ''; position: absolute; top: -1.3rem; right: 0; left: 0; height: 1.3rem; }
+.rt-tip-box strong { display: block; margin-bottom: 0.2rem; color: #fff; font-weight: 500; }
+.rt-tip-box a { display: block; width: fit-content; margin-top: 0.4rem; color: #9cc2ff; text-decoration: underline; text-underline-offset: 3px; }
+.rt-tip-box a:hover { color: #fff; }
+/* Open on hover and keyboard focus; a tap or click pins it (report.js adds .is-open). */
+.rt-tip:hover .rt-tip-box, .rt-tip:focus-within .rt-tip-box, .rt-tip.is-open .rt-tip-box { display: block; }
+.rt-badge { flex: none; margin-left: auto; padding: 0.1rem 0.6rem; border: 1px solid var(--st); border-radius: 0.4rem; background: var(--st-soft); color: var(--st); font-size: 0.8125rem; line-height: 1.5; white-space: nowrap; }
+.rt-chevron { width: 1.1rem; height: 1.1rem; flex: none; color: var(--color-muted); transition: rotate 0.2s; }
+.rt[open] .rt-chevron { rotate: 180deg; }
+
+.rt-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding: 1.25rem; font-size: 0.9375rem; }
+.rt-main { display: grid; min-width: 0; gap: 0.9rem; align-content: start; }
+.rt-message { color: var(--color-body); }
+.rt-found { padding: 0.9rem 1.1rem; border-radius: 0.8rem; background: var(--color-page); }
+.rt-found h3 { color: var(--color-ink); font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; }
+.rt-found p { margin-top: 0.35rem; color: var(--color-body); white-space: pre-line; overflow-wrap: anywhere; }
+.rt-chips { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; color: var(--color-body); }
+.rt-chips b { margin-left: 0.2rem; padding: 0.05rem 0.5rem; border: 1px solid var(--st); border-radius: 0.4rem; background: var(--st-soft); color: var(--st); font-weight: 400; }
+.rt-rules { display: grid; gap: 0.1rem; }
+.rt-rules li { display: flex; align-items: flex-start; gap: 0.65rem; padding: 0.4rem 0; color: var(--color-body); line-height: 1.45; }
+.rt-rules li + li:not(.rt-rule-head) { border-top: 1px dashed var(--color-line); }
+.rt-rule-head { margin-top: 0.6rem; color: var(--color-ink) !important; font-weight: 500; }
+.rt-rule-head:first-child { margin-top: 0; }
+.rt-dot { width: 0.55rem; height: 0.55rem; flex: none; margin-top: 0.45rem; border-radius: 50%; background: var(--st); }
+.rt-rule-text { min-width: 0; flex: 1; }
+.rt-rule-text em { margin-right: 0.5rem; padding: 0.05rem 0.4rem; border-radius: 0.3rem; background: var(--color-brand-50); color: var(--color-brand-700); font-size: 0.75rem; font-style: normal; }
+.rt-rule-text small { display: block; color: var(--color-muted); font-size: 0.8125rem; }
+.rt-rules b { flex: none; color: var(--st); font-weight: 500; }
+
+
+/* ---- Action items ---- */
+.rp-actions { margin-top: 1.25rem; overflow: hidden; }
+.rp-actions summary { display: flex; align-items: center; gap: 0.6rem; padding: 1rem 1.25rem; background: var(--color-page); cursor: pointer; list-style: none; }
+.rp-actions summary::-webkit-details-marker { display: none; }
+.rp-actions[open] summary { border-bottom: 1px solid var(--color-line); }
+.rp-actions h2 { font-size: 1.0625rem; letter-spacing: 0; }
+.rp-actions-count { padding: 0 0.5rem; border-radius: 99px; background: var(--color-coral-soft); color: var(--color-coral-ink); font-size: 0.8125rem; line-height: 1.6; }
+.rp-actions-toggle { margin-left: auto; color: var(--color-body); font-size: 0.875rem; }
+.rp-actions-toggle::before { content: 'Show'; }
+.rp-actions[open] .rp-actions-toggle::before { content: 'Collapse'; }
+.rp-actions summary:hover .rp-actions-toggle { color: var(--color-brand-600); }
+.rp-actions[open] .rt-chevron { rotate: 180deg; }
+.rp-actions ol { display: grid; gap: 0.6rem; padding: 1.25rem; }
+.rp-actions li { display: flex; align-items: flex-start; gap: 0.8rem; padding: 0.7rem 0.9rem; border-radius: 0.8rem; background: var(--color-page); font-size: 0.9375rem; line-height: 1.45; }
+.rp-action-n { display: grid; width: 1.6rem; height: 1.6rem; flex: none; place-items: center; border: 1px solid var(--color-ink); border-radius: 0.4rem; background: #fff; color: var(--color-ink); font-size: 0.8125rem; font-weight: 500; }
+.rp-action-text { min-width: 0; flex: 1; color: var(--color-body); }
+.rp-action-text a { display: block; color: var(--color-ink); font-weight: 500; text-decoration: none; }
+.rp-action-text a:hover { color: var(--color-brand-600); }
+
+/* ---- Run another test ---- */
+.rp-again { display: grid; gap: 1.25rem; align-items: center; margin-top: 1.25rem; padding: 1.5rem 1.25rem; background: var(--color-brand-50); border-color: var(--color-brand-100); }
+.rp-again h2 { font-size: 1.25rem; letter-spacing: -0.01em; }
+.rp-again p:not(.form-error) { margin-top: 0.3rem; color: var(--color-body); font-size: 0.9375rem; }
+.rp-again .audit-form { background: #fff; }
+
+.rp-missing { max-width: 40rem; margin: 2rem auto; padding: 2.5rem 1.5rem; text-align: center; }
+.rp-missing[hidden] { display: none; }
+.rp-missing h1 { font-size: 1.75rem; }
+.rp-missing p { margin-top: 0.75rem; }
+.rp-missing-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 1.5rem; }
+
+@media (min-width: 48rem) {
+  .rp-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; overflow: visible; }
+  .rp-tabs svg { display: block; }
+  .rp-tabs button[aria-selected="true"]::after { content: ''; position: absolute; bottom: -0.45rem; left: 1.6rem; width: 0.9rem; height: 0.9rem; rotate: 45deg; background: var(--color-brand-600); }
+}
+@media (min-width: 64rem) {
+  .rp-again { grid-template-columns: minmax(0, 1fr) minmax(0, 28rem); padding: 1.75rem 2rem; }
+  .rp-top { grid-template-columns: minmax(0, 1fr) 23rem; }
+  .rp-summary { padding: 1.75rem 2rem; }
+}
+/* Phones: there is no room beside the controls, so the URL gets its own line while the bar is stuck. */
+@media (max-width: 47.99rem) {
+  .rp-controls { flex-wrap: wrap; }
+  .rp-downloads { flex: 1 1 100%; } /* stacked: as wide as the Share panel below it */
+  .rp-bar-url { display: none; flex-basis: 100%; }
+  .rp-bar.is-stuck .rp-bar-url { display: flex; }
+}
+@media (max-width: 30rem) {
+  .rt summary { padding-inline: 1rem; gap: 0.55rem; }
+  .rt-name { font-size: 1rem; }
+}
+
+/* Live tests (src/scripts/report-live.js): "Checking…" while the test runs, rules that were not checked, rule details. */
+.is-checking { --st: var(--color-muted); --st-soft: var(--color-page); }
+.rt-spin { transform-origin: 12px 12px; animation: rt-spin 0.9s linear infinite; }
+@keyframes rt-spin { to { transform: rotate(360deg); } }
+.rt-rules li.is-skip { --st: #aab3c2; color: var(--color-muted); }
+.rt-rule-text small { display: block; margin-top: 0.15rem; color: var(--color-muted); font-size: 0.8125rem; }
+.rp-actions-none { padding: 1.1rem 1.25rem; color: var(--color-green-ink); }
+.rp-actions-none[hidden] { display: none; }
+.rp-actions ol:empty { display: none; }
+
+/* Meta Title row (report-live.js): results and chosen criteria side by side, "How to fix this", bullet action items. */
+.rt-panels { display: grid; gap: 1rem; margin-top: 0.25rem; }
+@media (min-width: 48rem) { .rt-panels { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.rt-panel { padding: 1rem 1.1rem; border: 1px solid var(--color-line); border-radius: 0.9rem; background: var(--color-surface); }
+.rt-panel h3 { margin-bottom: 0.5rem; color: var(--color-ink); font-size: 0.9375rem; font-weight: 500; }
+.rt-panel.is-criteria { border-color: var(--color-brand-100); background: linear-gradient(180deg, var(--color-brand-50), #fff 70%); }
+.rt-crit-title { display: flex; align-items: center; gap: 0.45rem; }
+.rt-crit-title svg { width: 1.1rem; height: 1.1rem; color: var(--color-brand-600); }
+.rt-crit { display: grid; gap: 0.15rem; }
+.rt-crit li { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0; }
+.rt-crit li + li { border-top: 1px dashed var(--color-line); }
+.rt-crit-icon { display: grid; place-items: center; width: 2rem; height: 2rem; flex: none; border-radius: 0.55rem; }
+.rt-crit-icon svg { width: 1.05rem; height: 1.05rem; }
+.rt-crit .is-tag .rt-crit-icon { background: var(--color-brand-50); color: var(--color-brand-600); }
+.rt-crit .is-max .rt-crit-icon, .rt-crit .is-min .rt-crit-icon { background: var(--color-amber-soft); color: var(--color-amber-ink); }
+.rt-crit .is-h1 .rt-crit-icon { background: var(--color-teal-soft); color: var(--color-teal-ink); }
+.rt-crit .is-case .rt-crit-icon { background: #efeafd; color: #6941c6; }
+.rt-crit .is-skip .rt-crit-icon { background: var(--color-coral-soft); color: var(--color-coral-ink); }
+.rt-crit .is-desc .rt-crit-icon { background: var(--color-brand-50); color: var(--color-brand-600); }
+.rt-crit .is-same .rt-crit-icon { background: var(--color-teal-soft); color: var(--color-teal-ink); }
+.rt-crit .is-off .rt-crit-icon { background: var(--color-page); color: var(--color-muted); }
+.rt-crit-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.rt-crit-name { color: var(--color-muted); font-size: 0.78rem; letter-spacing: 0.02em; text-transform: uppercase; }
+.rt-crit-name em { margin-left: 0.4rem; padding: 0 0.4rem; border-radius: 999px; background: var(--color-green-soft); color: var(--color-green-ink); font-size: 0.7rem; font-style: normal; letter-spacing: 0; text-transform: none; }
+.rt-crit-value { color: var(--color-ink); font-size: 0.9375rem; font-weight: 500; overflow-wrap: anywhere; }
+.rt-crit .is-off .rt-crit-value { color: var(--color-muted); font-weight: 400; }
+.rt-fix { flex: none; margin-left: auto; padding: 0.15rem 0.7rem; border: 1px solid var(--color-brand-600); border-radius: 0.4rem; background: #fff; color: var(--color-brand-600); font-size: 0.8125rem; line-height: 1.5; white-space: nowrap; cursor: pointer; transition: background-color 0.15s; }
+.rt-fix:hover { background: var(--color-brand-50); }
+.rt-fix + .rt-badge { margin-left: 0.5rem; }
+.rp-action-list { margin-top: 0.3rem; padding-left: 1.1rem; list-style: disc; }
+.rp-action-list li { padding: 0.1rem 0; }
+.rp-action-list li::marker { color: var(--color-muted); }
+@media (max-width: 40rem) { .rt-fix { padding: 0.15rem 0.5rem; font-size: 0.75rem; } }

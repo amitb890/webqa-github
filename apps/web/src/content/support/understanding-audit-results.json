@@ -1,0 +1,15 @@
+{
+ "slug": "understanding-audit-results",
+ "category": "getting-started",
+ "title": "Understanding your audit results",
+ "excerpt": "What pass, fail and warning mean for each check.",
+ "tags": [
+  "Getting Started",
+  "Reports"
+ ],
+ "sample": true,
+ "status": "published",
+ "updated": "2026-11-14",
+ "html": "<p>Every check compares a page with the rules in your test settings.</p><h2>Pass and fail</h2><ul><li><strong>Pass</strong>: the page meets the rule.</li><li><strong>Fail</strong>: the page breaks the rule; open it to see why.</li></ul><h2>Changing the rules</h2><p>You can change the rules for each check in your test settings, then re-run the check across the project.</p>",
+ "faqs": []
+}

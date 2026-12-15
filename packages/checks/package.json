@@ -1,0 +1,21 @@
+{
+  "name": "@webqa/checks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Webqa tests: the preflight (can this URL be tested, fetch it once), one folder per test, and the advice shown with each result.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./preflight": "./src/preflight/preflight.ts",
+    "./net": "./src/preflight/net.ts",
+    "./detect": "./src/preflight/detect.ts",
+    "./html": "./src/shared/html.ts",
+    "./meta-title/advice": "./src/meta-title/advice.ts",
+    "./meta-description/advice": "./src/meta-description/advice.ts",
+    "./advice-types": "./src/shared/advice-types.ts"
+  },
+  "scripts": {
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  }
+}

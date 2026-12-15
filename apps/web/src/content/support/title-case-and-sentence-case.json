@@ -1,0 +1,32 @@
+{
+ "slug": "title-case-and-sentence-case",
+ "category": "tools",
+ "title": "Title case and sentence case: how Webqa checks casing",
+ "excerpt": "What title case and sentence case mean in the Meta Title test, which words are skipped, and how to handle brand names.",
+ "tags": [
+  "Tools",
+  "Meta Title"
+ ],
+ "sample": false,
+ "status": "published",
+ "updated": "2026-11-14",
+ "html": "<p>The Meta Title test can check how the words in your title are capitalised. You choose the rule in the test settings: <strong>title case</strong>, <strong>sentence case</strong>, or <strong>either of the two</strong> (the default). This article explains exactly what each one means and how Webqa decides.</p><h2>Title case</h2><p>Each main word starts with a capital letter, and the rest of the word is lowercase.</p><ul><li>Handmade Leather Bags and Wallets</li><li>How to Choose the Right Running Shoes</li><li>Free SEO Tools for Small Businesses</li></ul><p>Short joining words may stay lowercase, unless they are the first word of the title: <em>a, an, the, and, or, but, nor, of, in, on, at, to, for, by, with, from, as, vs, via</em>. You may also capitalise them: “Bags And Wallets” passes too.</p><p>Webqa used to call this rule “camel casing”. It is the same rule with its proper name.</p><h2>Sentence case</h2><p>Only the first word starts with a capital letter, like a normal sentence. Every other word is lowercase.</p><ul><li>Handmade leather bags and wallets</li><li>How to choose the right running shoes</li></ul><p>Many titles have more than one part, for example a page name and the site name. Webqa treats each part as its own sentence, so each part may start with a capital. Parts are separated by <code> | </code>, <code> - </code>, <code> – </code>, <code> — </code> or a colon followed by a space.</p><ul><li>Handmade leather bags | Example store</li><li>SEO tips: How to write a good title</li></ul><h2>Either title case or sentence case</h2><p>This is the default. The title passes when it follows <strong>one</strong> of the two rules. It fails only when it follows neither, for example “handmade Leather bags” or “HANDMADE LEATHER BAGS”.</p><h2>Words the casing check skips</h2><p>Some words are written the way they are written, whatever the rule. Webqa does not count these words when it checks casing:</p><ul><li><strong>Abbreviations in capitals</strong>, two letters or more: SEO, USA, HTML, FAQ.</li><li><strong>Words with a capital inside them</strong>: iPhone, WordPress, eBay, McDonald.</li><li><strong>Words with a number</strong>: 2026, 10x, H1, Top10.</li><li><strong>Symbols on their own</strong>: | - – — : &amp; + / •</li><li><strong>Punctuation at the start or end of a word</strong> is ignored, so “(Free)” is read as “Free” and “Bags,” as “Bags”.</li></ul><h2>Brand names and other names</h2><p>Names usually start with a capital, even in sentence case: “Shop leather bags in London”. Webqa cannot tell a name from an ordinary word, so in sentence case “London” would count as a mistake. To avoid that, add the names to <strong>Exclude specific words from casing checks</strong> in the test settings, separated by commas, for example: <code>London, Example, Store</code>. Excluded words are skipped by the casing check, in any capitalisation.</p><h2>When there is nothing to check</h2><p>If every word in the title is skipped (for example a title made only of abbreviations and numbers), the casing rule passes and the report shows the casing as “Not applicable”.</p><h2>Which one should I use?</h2><p>Both are fine for search engines; what matters is that your titles are consistent across your website. Choose the rule your website already follows, or keep the default if your pages mix both.</p>",
+ "faqs": [
+  {
+   "q": "Is “camel casing” the same as title case?",
+   "a": "Yes. Older versions of Webqa called the title case rule “camel casing”. The rule is the same."
+  },
+  {
+   "q": "Do short words like “and” or “of” have to be capitalised in title case?",
+   "a": "No. They may be lowercase, unless they are the first word of the title. Capitalising them also passes."
+  },
+  {
+   "q": "My brand name has two capital words. Why does sentence case fail?",
+   "a": "Webqa cannot tell a brand name from ordinary words. Add the words of your brand name to “Exclude specific words from casing checks” in the test settings."
+  },
+  {
+   "q": "Can I turn the casing check off?",
+   "a": "Yes. Untick “Enable Casing Checks” in the Meta Title settings. The other Meta Title rules are still checked."
+  }
+ ]
+}

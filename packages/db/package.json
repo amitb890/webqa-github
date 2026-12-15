@@ -1,0 +1,28 @@
+{
+  "name": "@webqa/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Webqa database: PostgreSQL tables (Drizzle ORM), migrations and the functions the app uses to read and write.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts"
+  },
+  "scripts": {
+    "generate": "node --env-file-if-exists=../../apps/web/.env.local ../../node_modules/drizzle-kit/bin.cjs generate",
+    "migrate": "node --env-file-if-exists=../../apps/web/.env.local scripts/migrate.ts",
+    "studio": "node --env-file-if-exists=../../apps/web/.env.local ../../node_modules/drizzle-kit/bin.cjs studio",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@webqa/config": "*",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11"
+  }
+}

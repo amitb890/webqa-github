@@ -1,0 +1,67 @@
+.archive { overflow: hidden; }
+.archive svg { width: 1rem; height: 1rem; flex: none; }
+
+.archive-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.9rem 1.1rem; }
+.archive-count { color: var(--color-muted); font-size: 0.9375rem; }
+.archive-count strong { color: var(--color-ink); font-weight: 500; }
+.archive-count { margin-right: auto; }
+.archive-filter select { min-width: 12.5rem; min-height: 2.6rem; padding: 0.45rem 2rem 0.45rem 0.9rem; border: 1px solid var(--color-line); border-radius: 0.65rem; background: var(--color-page); color: var(--color-ink); font: inherit; font-size: 0.9375rem; }
+.archive-filter select:focus { border-color: var(--color-brand-500); outline: none; }
+.archive-search { position: relative; flex: 1 1 14rem; max-width: 20rem; }
+.archive-search input { width: 100%; min-height: 2.6rem; padding: 0.45rem 2.4rem 0.45rem 0.9rem; border: 1px solid var(--color-line); border-radius: 0.65rem; background: var(--color-page); color: var(--color-ink); font-size: 0.9375rem; outline: none; transition: border-color 0.15s, background-color 0.15s; }
+.archive-search input:focus { border-color: var(--color-brand-500); background: #fff; }
+.archive-search svg { position: absolute; top: 50%; right: 0.8rem; translate: 0 -50%; color: var(--color-muted); pointer-events: none; }
+
+.archive-scroll { overflow-x: auto; border-block: 1px solid var(--color-line); }
+.archive-table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.45; }
+.archive-table th { padding: 0.8rem 1rem; background: var(--color-brand-50); color: var(--color-ink); font-weight: 500; text-align: left; white-space: nowrap; }
+.archive-table td { padding: 0.85rem 1rem; border-top: 1px solid var(--color-line); vertical-align: middle; }
+.archive-table th + th, .archive-table td + td { border-left: 1px solid var(--color-line); }
+.archive-table tbody tr:hover { background: var(--color-page); }
+.archive-table .is-num { width: 3.5rem; color: var(--color-muted); text-align: center; font-variant-numeric: tabular-nums; }
+.archive-table .is-url { color: var(--color-ink); overflow-wrap: anywhere; }
+.archive-table .is-url a, .archive-table .is-domain a { color: var(--color-brand-600); text-decoration: none; }
+.archive-table .is-url a:hover, .archive-table .is-domain a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.archive-table .is-date { width: 11rem; white-space: nowrap; }
+.archive-table .is-test { width: 10rem; white-space: nowrap; }
+.archive-test { color: var(--color-body); font-size: 0.875rem; }
+.archive-test.is-analysis { color: var(--color-ink); font-weight: 500; }
+.archive-more { display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.5rem; border-radius: 999px; background: #eef2f7; color: var(--color-body); font-size: 0.75rem; white-space: nowrap; vertical-align: 0.05em; }
+.archive-table .is-domain { width: 18%; overflow-wrap: anywhere; }
+.archive-table .is-report { width: 6.5rem; text-align: center; white-space: nowrap; }
+.archive-table .is-report a { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--color-brand-600); text-decoration: none; }
+.archive-table .is-report a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.archive-sort { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 0.5rem; font: inherit; color: inherit; cursor: pointer; }
+
+.archive-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.75rem 1.25rem; padding: 0.9rem 1.1rem; color: var(--color-body); font-size: 0.875rem; }
+.archive-foot label { display: inline-flex; align-items: center; gap: 0.5rem; }
+.archive-foot select, .archive-foot input { height: 2.1rem; padding: 0 0.5rem; border: 1px solid var(--color-line); border-radius: 0.5rem; background: var(--color-page); color: var(--color-ink); font: inherit; }
+.archive-foot input { width: 4rem; }
+.archive-foot strong { color: var(--color-ink); font-weight: 500; }
+.archive-pages { display: flex; gap: 0.35rem; }
+.archive-pages button { display: grid; width: 2.1rem; height: 2.1rem; place-items: center; border: 1px solid var(--color-line); border-radius: 0.5rem; background: #fff; color: var(--color-ink); cursor: pointer; }
+.archive-pages button.is-primary { border-color: var(--color-brand-600); background: var(--color-brand-600); color: #fff; }
+.archive-pages button:disabled { color: var(--color-muted); cursor: not-allowed; opacity: 0.6; }
+
+/* Phones: each test becomes a small block instead of a wide table row. */
+@media (max-width: 47.99rem) {
+  .archive-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .archive-table, .archive-table tbody { display: block; }
+  .archive-table tr { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; gap: 0.2rem 0.6rem; padding: 0.85rem 1rem; border-top: 1px solid var(--color-line); }
+  .archive-table tbody tr:first-child { border-top: 0; }
+  .archive-table td { padding: 0; border: 0 !important; width: auto !important; }
+  .archive-table td.is-num { grid-row: span 3; text-align: left; }
+  .archive-table td.is-url { grid-column: 2 / 4; }
+  .archive-table td.is-test { grid-column: 2 / 4; }
+  .archive-table td.is-date { grid-column: 2; color: var(--color-muted); font-size: 0.875rem; white-space: normal; }
+  .archive-filter, .archive-filter select { width: 100%; }
+  .archive-search { max-width: none; }
+  .archive-table td.is-domain { display: none; }
+  .archive-table td.is-report { grid-column: 3; }
+  .archive-foot { justify-content: space-between; }
+}
+.archive-pages a { display: grid; width: 2.1rem; height: 2.1rem; place-items: center; border: 1px solid var(--color-line); border-radius: 0.5rem; background: #fff; color: var(--color-ink); }
+.archive-pages a.is-primary { border-color: var(--color-brand-600); background: var(--color-brand-600); color: #fff; }
+.archive-pages span[aria-disabled] { display: grid; width: 2.1rem; height: 2.1rem; place-items: center; border: 1px solid var(--color-line); border-radius: 0.5rem; color: var(--color-muted); opacity: 0.6; }
+.archive-sort { text-decoration: none; }
+.archive-empty { padding: 2.5rem 1rem; color: var(--color-muted); text-align: center; }

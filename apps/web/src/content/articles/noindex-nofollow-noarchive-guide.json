@@ -1,0 +1,41 @@
+{
+ "slug": "noindex-nofollow-noarchive-guide",
+ "title": "Noindex, Nofollow, and Noarchive: When You Should (and Shouldn’t) Use Them",
+ "description": "Learn when to use noindex, nofollow, and noarchive meta tags to control search visibility, prevent duplicate content, and protect sensitive pages.",
+ "excerpt": "Learn when to use noindex, nofollow, and noarchive meta tags to control search visibility, prevent duplicate content, and protect sensitive pages.",
+ "category": "Robots meta",
+ "tags": [
+  "Robots meta",
+  "SEO"
+ ],
+ "published": "2026-09-09",
+ "updated": "2026-09-09",
+ "image": {
+  "src": "/articles/img/noindex-nofollow-featured.webp",
+  "width": 1536,
+  "height": 1024
+ },
+ "sections": [
+  {
+   "id": "what-does-noindex-mean",
+   "title": "What Does “noindex” Mean?"
+  },
+  {
+   "id": "what-does-nofollow-mean",
+   "title": "What Does “nofollow” Mean?"
+  },
+  {
+   "id": "what-does-noarchive-mean",
+   "title": "What Does “noarchive” Mean?"
+  },
+  {
+   "id": "combining-meta-directives",
+   "title": "Combining Meta Directives"
+  },
+  {
+   "id": "alternative-approaches",
+   "title": "Alternative Approaches"
+  }
+ ],
+ "html": "<p>In search engine optimization, meta tags give you control over how search engines crawl, index, and display your web pages. Among the most important — yet often misunderstood — are the noindex, nofollow, and noarchive directives. Used correctly, these can help maintain a healthy site structure and protect sensitive or low-value content from appearing in search results. Used carelessly, they can accidentally hide valuable pages and reduce your site’s visibility.</p>\n<p>Let’s explore what each of these tags does, when you should use them, and when you shouldn’t.</p>\n<h2 id=\"what-does-noindex-mean\">What Does “noindex” Mean?</h2>\n<p>The noindex directive tells search engines not to include a specific page in their index. This means the page won’t appear in search results, even if it’s linked from elsewhere.</p>\n<p>Example:</p>\n<p>&lt;meta name=”robots” content=”noindex”&gt;</p>\n<h3>\nWhen to Use “noindex”:</h3>\n<p>Thank-you pages and confirmation screens: Pages that appear after form submissions (e.g., “Thank you for contacting us”) offer no SEO value and can clutter your index.</p>\n<p>Internal search results: Indexing these can lead to thin or duplicate content that competes with main pages.</p>\n<p>Staging or test environments: Prevents search engines from indexing development or preview versions of your site.</p>\n<p>Filtered or faceted navigation pages: E-commerce filters can create endless URL variations that dilute ranking power.</p>\n<h3>When not to Use “noindex”:</h3>\n<p>Avoid applying it to key landing pages, blogs, or product pages you want to rank. Many sites mistakenly noindex important content during redesigns or migrations — and lose visibility overnight. Always double-check before deploying.</p>\n<h2 id=\"what-does-nofollow-mean\">What Does “nofollow” Mean?</h2>\n<p>The nofollow directive tells search engines not to follow links on a page or not to pass ranking authority (“link juice”) through those links.</p>\n<p>Example:</p>\n<p>&lt;meta name=”robots” content=”nofollow”&gt;</p>\n<p>This can also be applied at the individual link level:</p>\n<p>&lt;a href=”https://example.com” rel=”nofollow”&gt;Example Link&lt;/a&gt;</p>\n<h3>\nWhen to Use “nofollow”:</h3>\n<p>User-generated content: Forums, comment sections, and guest posts often include outbound links. Marking them as nofollow prevents spammy or untrusted links from affecting your SEO.</p>\n<p>Paid or sponsored links: To comply with Google’s guidelines, all paid promotions should use nofollow (or rel=”sponsored”).</p>\n<p>Login or account areas: Pages like /login/ or /cart/ don’t need to share ranking equity with external URLs.</p>\n<h3>When not to Use “nofollow”:</h3>\n<p>Avoid applying it site-wide or on pages where internal linking is essential. Internal nofollow tags can break crawl paths and reduce your site’s overall authority flow. Instead, use it selectively and intentionally.</p>\n<h2 id=\"what-does-noarchive-mean\">What Does “noarchive” Mean?</h2>\n<p>The noarchive directive tells search engines not to store a cached copy of the page. When applied, users won’t see the “Cached” link in Google’s search results.</p>\n<p>Example:</p>\n<p>&lt;meta name=”robots” content=”noarchive”&gt;</p>\n<h3>\nWhen to Use “noarchive”:</h3>\n<p>Pages with frequently changing data: Pricing, inventory, or live event information can go stale quickly; caching may display outdated details.</p>\n<p>Sensitive or private content: Login portals, policy documents, or proprietary information should not be stored or retrievable via cached versions.</p>\n<p>Compliance-driven industries: In sectors like finance, healthcare, or pharmaceuticals, regulations may require keeping only the most current version visible.</p>\n<h3>When not to Use “noarchive”:</h3>\n<p>If freshness isn’t a concern, it’s fine to allow caching — it can even improve accessibility when servers experience downtime. Avoid using noarchive simply out of habit.</p>\n<h2 id=\"combining-meta-directives\">Combining Meta Directives</h2>\n<p>You can combine directives when needed. For instance, this tag prevents indexing and link following together:</p>\n<p>&lt;meta name=”robots” content=”noindex, nofollow”&gt;</p>\n<p>But remember: combining tags can have compounding effects. A noindex, nofollow on a category page could prevent both indexing and internal link discovery. Always test carefully.</p>\n<h2 id=\"alternative-approaches\">Alternative Approaches</h2>\n<p>Meta tags aren’t your only tool. The robots.txt file can block crawling at a directory level, and canonical tags can help manage duplicate content. Use noindex for fine-grained control at the page level — not as a substitute for proper architecture or redirects.</p>\n<h3>Final Thoughts</h3>\n<p>Noindex, nofollow, and noarchive tags are precision tools in your SEO toolkit. They help shape how your content appears in search results, protect sensitive information, and maintain crawl efficiency. The key is balance — use them strategically, not reflexively.</p>\n<p>Before deploying these directives, audit your site’s goals: Which pages should rank? Which should stay hidden? And which simply need to keep their data private? By answering those questions first, you can apply these tags with confidence and keep your SEO foundation strong, clean, and compliant.</p>"
+}

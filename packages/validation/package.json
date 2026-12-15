@@ -1,0 +1,17 @@
+{
+  "name": "@webqa/validation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Webqa request validation (zod schemas, limits and visitor messages), shared by the server and the browser.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

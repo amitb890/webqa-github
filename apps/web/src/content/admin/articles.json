@@ -1,0 +1,186 @@
+[
+ {
+  "id": 1,
+  "slug": "thin-content-thin-urls-poor-indexing",
+  "title": "Thin Content or Thin URLs? Understanding the Real Cause of Poor Indexing",
+  "category": "Content",
+  "tags": [
+   "Content",
+   "SEO",
+   "URL Slug"
+  ],
+  "excerpt": "Poor indexing isn’t always about thin content. Learn how URL structure, crawl depth, and duplication can cause “thin” pages to vanish from search.",
+  "status": "published",
+  "published": "2026-11-03",
+  "updated": "2026-11-03",
+  "author": "Webqa team"
+ },
+ {
+  "id": 2,
+  "slug": "orphan-pages-seo-problem",
+  "title": "Orphan Pages — The Hidden SEO Problem You’re Probably Ignoring",
+  "category": "Orphan Pages",
+  "tags": [
+   "Orphan Pages",
+   "SEO"
+  ],
+  "excerpt": "Orphan pages hurt SEO by hiding content from crawlers. Learn how to find, fix, and reconnect pages with smart internal linking strategies.",
+  "status": "published",
+  "published": "2026-10-24",
+  "updated": "2026-10-24",
+  "author": "Webqa team"
+ },
+ {
+  "id": 3,
+  "slug": "title-tag-mistakes-low-ctr",
+  "title": "5 Title Tag Mistakes That Lower CTR in Google Search",
+  "category": "Meta Title",
+  "tags": [
+   "Meta Title",
+   "SEO"
+  ],
+  "excerpt": "Avoid common title tag mistakes like truncation and keyword stuffing. Learn how to write titles that boost CTR and keep rankings strong.",
+  "status": "published",
+  "published": "2026-10-15",
+  "updated": "2026-10-15",
+  "author": "Webqa team"
+ },
+ {
+  "id": 4,
+  "slug": "url-rewrite-strategy-seo",
+  "title": "The Perfect URL Rewrite Strategy — Balancing SEO and Site Maintenance",
+  "category": "URL Slug",
+  "tags": [
+   "SEO",
+   "URL Slug"
+  ],
+  "excerpt": "Learn how to rewrite legacy URLs without losing SEO authority. Avoid redirect chains, preserve rankings, and keep your site structure clean.",
+  "status": "published",
+  "published": "2026-10-06",
+  "updated": "2026-10-06",
+  "author": "Webqa team"
+ },
+ {
+  "id": 5,
+  "slug": "pagination-next-prev-canonical-tags",
+  "title": "Pagination Problems – Managing Next, Prev & Canonical Tags the Right Way",
+  "category": "Pagination",
+  "tags": [
+   "Pagination",
+   "Canonical",
+   "SEO"
+  ],
+  "excerpt": "Handle paginated series like blogs or products without losing SEO value. Learn the right way to use next, prev, and canonical tags.",
+  "status": "published",
+  "published": "2026-09-27",
+  "updated": "2026-09-27",
+  "author": "Webqa team"
+ },
+ {
+  "id": 6,
+  "slug": "faceted-navigation-filters-seo-chaos",
+  "title": "Faceted Navigation Nightmares — How Filters Create SEO Chaos",
+  "category": "URL Slug",
+  "tags": [
+   "URL Slug",
+   "Website Navigation"
+  ],
+  "excerpt": "Faceted navigation can wreck SEO with duplicate URLs and crawl bloat. Learn how to manage filters, parameters, and canonicals the smart way.",
+  "status": "published",
+  "published": "2026-09-18",
+  "updated": "2026-09-18",
+  "author": "Webqa team"
+ },
+ {
+  "id": 7,
+  "slug": "noindex-nofollow-noarchive-guide",
+  "title": "Noindex, Nofollow, and Noarchive: When You Should (and Shouldn’t) Use Them",
+  "category": "Robots meta",
+  "tags": [
+   "Robots meta",
+   "SEO"
+  ],
+  "excerpt": "Learn when to use noindex, nofollow, and noarchive meta tags to control search visibility, prevent duplicate content, and protect sensitive pages.",
+  "status": "published",
+  "published": "2026-09-09",
+  "updated": "2026-09-09",
+  "author": "Webqa team"
+ },
+ {
+  "id": 8,
+  "slug": "url-slug-mistakes-kill-seo",
+  "title": "URL Slug Mistakes That Kill SEO: Parameter Soup, Session IDs & Too Much Depth",
+  "category": "URL Slug",
+  "tags": [
+   "SEO",
+   "URL Slug"
+  ],
+  "excerpt": "Avoid messy URL slugs that harm SEO. Learn how to fix parameter overload, session IDs, and deep folder structures for better rankings.",
+  "status": "published",
+  "published": "2026-08-29",
+  "updated": "2026-08-29",
+  "author": "Webqa team"
+ },
+ {
+  "id": 9,
+  "slug": "updating-title-tag-content-impact-on-rankings",
+  "title": "Can Updating a Page’s Title Tag Negatively Impact Its SEO Performance?",
+  "category": "Meta Title",
+  "tags": [
+   "Meta Title",
+   "SEO"
+  ],
+  "excerpt": "Learn whether updating your title tags can harm SEO and rankings — plus best practices to optimize without losing traffic.",
+  "status": "published",
+  "published": "2026-08-20",
+  "updated": "2026-08-20",
+  "author": "Webqa team"
+ },
+ {
+  "id": 10,
+  "slug": "title-rewrites-why-search-engines-rewrite-title-tag-content",
+  "title": "Title Tag Rewrites – Why Search Engines Rewrite the Content of Your Website’s Title Tag",
+  "category": "Meta Title",
+  "tags": [
+   "Meta Title",
+   "SEO"
+  ],
+  "excerpt": "Why search engines rewrite title tag content and how to prevent it—common triggers, templates, entity-first phrasing, and scalable methods. Verify your title tag content with Webqa.",
+  "status": "published",
+  "published": "2026-08-11",
+  "updated": "2026-08-11",
+  "author": "Webqa team"
+ },
+ {
+  "id": 11,
+  "slug": "directory-browsing-risks-server-fixes",
+  "title": "The Risks of Ignoring Directory Browsing on your Website",
+  "category": "Website Security",
+  "tags": [
+   "Website Security",
+   "Canonical",
+   "Pagination",
+   "SEO"
+  ],
+  "excerpt": "Protect your site from data leaks. Learn why directory browsing is risky, how to disable it on Apache/Nginx, and verify fixes with Webqa’s free tool.",
+  "status": "published",
+  "published": "2026-07-30",
+  "updated": "2026-07-30",
+  "author": "Webqa team"
+ },
+ {
+  "id": 12,
+  "slug": "canonical-tag-checklist",
+  "title": "A Canonical Tag Checklist for Large Websites",
+  "category": "Canonical",
+  "tags": [
+   "Canonical",
+   "SEO"
+  ],
+  "excerpt": "SAMPLE DRAFT: not on the live site.",
+  "status": "draft",
+  "published": null,
+  "updated": "2026-11-12",
+  "author": "Webqa team"
+ }
+]

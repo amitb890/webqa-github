@@ -1,0 +1,434 @@
+[
+ {
+  "id": "seo",
+  "label": "SEO",
+  "intro": "Check the on-page elements search engines read first: titles, descriptions, canonical and robots tags, headings, images, social tags and sitemaps.",
+  "tools": [
+   {
+    "slug": "meta-title",
+    "name": "Meta Title",
+    "icon": "title.svg",
+    "text": "A meta title, also known as a title tag, refers to the text that is displayed on search engine result pages and browser tabs to indicate the topic of a webpage.",
+    "heading": "Meta Title Test",
+    "lead": "Check meta title content of multiple urls at once - check for maximum and minimum length, proper casing and whether meta title content is equal to content of heading tags.",
+    "setting": "title",
+    "menu": "Meta Title"
+   },
+   {
+    "slug": "meta-description",
+    "name": "Meta Description",
+    "icon": "descrip.svg",
+    "text": "Meta Description is displayed in the SERPs under the meta title and summarizes the information on that webpage. Test your meta descriptions for accuracy.",
+    "heading": "Meta Description Test",
+    "lead": "Check meta description content for multiple urls - check for maximum and minimum length of meta descriptions.",
+    "setting": "description",
+    "menu": "Meta Description"
+   },
+   {
+    "slug": "robots-meta",
+    "name": "Robots Meta",
+    "icon": "robots.svg",
+    "text": "Robots Meta is a piece of HTML code that specifies how search engines will index a URL. Check to see if you have used the tags incorrectly, affecting your ranking.",
+    "heading": "Robots Meta Tag Test",
+    "lead": "Verify index and follow directives of Robots Meta tag across multiple URLs - catch accidental noindex, nofollow directives in Robots meta tag and keep important URLs discoverable.",
+    "setting": "robots",
+    "menu": "Robots Meta Tag"
+   },
+   {
+    "slug": "canonical-url",
+    "name": "Canonical URL",
+    "icon": "url.svg",
+    "text": "A canonical URL is used to control duplicate content. Use this test to look for discrepancies and irregularities in canonical URLs.",
+    "heading": "Canonical URL Test",
+    "lead": "Bulk check canonicals for multiple URLs. Confirm canonical tags are present and correct, self-referencing where needed and never duplicated across different URL variants.",
+    "setting": "canonical",
+    "menu": "Canonical Tag"
+   },
+   {
+    "slug": "images",
+    "name": "Images",
+    "icon": "images.svg",
+    "text": "Alt text is inserted as an attribute in an HTML document to tell viewers the gist of an image that cannot be rendered. Check whether your website has proper alt attributes.",
+    "heading": "Images Test",
+    "lead": "Bulk check images across multiple pages on your website. Find missing or weak alternate text, oversized images , incorrect image file names - helps you to improve accessibility, relevance, and load speed of webpages.",
+    "setting": "img",
+    "menu": "Images"
+   },
+   {
+    "slug": "url-slug",
+    "name": "URL Slug",
+    "icon": "url-slug.svg",
+    "text": "A URL slug is the human-readable, SEO-friendly segment of a URL that uniquely identifies a page. Use this test to look for discrepancies and irregularities in URL slugs.",
+    "heading": "URL Slug Test",
+    "lead": "Bulk Check URL Slugs for multiple pages of your website. Ensure slugs are clean and consistent - lowercase, hyphenated, readable, and free of odd and bloated characters.",
+    "setting": "url",
+    "menu": "URL Slug"
+   },
+   {
+    "slug": "robotstxt",
+    "name": "Robots.txt",
+    "icon": "robots-txt.svg",
+    "text": "Robots.txt tells search engine crawlers which parts of your site they may visit. Check that it is not blocking pages you want crawled and indexed.",
+    "heading": "Robots.txt Test",
+    "lead": "Validate robots.txt rules - syntax, Disallow, Allow, and sitemap statements — so crawlers see exactly what you intend to crawl and what you do not intend to crawl.",
+    "setting": "robot_text_test",
+    "menu": "Robots.txt",
+    "noCriteria": true
+   },
+   {
+    "slug": "headings",
+    "name": "Headings",
+    "icon": "headings.svg",
+    "text": "Headings structure the content of a webpage and help search engines and users understand the hierarchy of information.Use this test to look for discrepancies and irregularities in headings.",
+    "heading": "Headings Test",
+    "lead": "Bulk check Heading tags content across multiple website pages. Audit heading structures - one solid H1, logical hierarchy of headings, no duplicate headings content — so that headings content is optimised for users and search engines.",
+    "setting": "h1_heading_tag",
+    "menu": "Headings"
+   },
+   {
+    "slug": "og-tags",
+    "name": "Open Graph Tags",
+    "icon": "graph.svg",
+    "text": "Open Graph Tags are parts of code that control how URLs are displayed when shared on Facebook. You can find them in the <head> section of a webpage.",
+    "heading": "Open Graph Tags Test",
+    "lead": "Bulk check Open Graph tags content for multiple URLs. Verify Open Graph tags — title, description, image— so your links share with accurate, consistent previews on social media.",
+    "setting": "og_title",
+    "menu": "Open Graph tags"
+   },
+   {
+    "slug": "twitter-tags",
+    "name": "Twitter Tags",
+    "icon": "twiter.svg",
+    "text": "The metadata values that Twitter uses to show text, images, and videos when you post links. Check to see if you're presenting your content effectively.",
+    "heading": "Twitter Tags Test",
+    "lead": "Test Twitter Card tags — card type, title, description, image — to ensure clean, compelling previews on X.com (previously Twitter).",
+    "setting": "twitter_title",
+    "menu": "Twitter Tags"
+   },
+   {
+    "slug": "meta-viewport",
+    "name": "Meta Viewport",
+    "icon": "meta-view.svg",
+    "text": "Meta Viewport is the visible portion of a web page that people can see on their screens. Incorrect viewports will force viewers to side-scroll while browsing the site.",
+    "heading": "Meta Viewport Test",
+    "lead": "Verify the viewport tag so pages fit small screens—width=device-width, sensible scaling, and no pinching required.",
+    "setting": "viewport",
+    "menu": "Meta Viewport",
+    "noCriteria": true
+   },
+   {
+    "slug": "doctype",
+    "name": "Doctype Declaration",
+    "icon": "doctype.svg",
+    "text": "Every HTML document must begin with <!DOCTYPE> declaration. It is not an HTML tag. It informs the browser about the HTML version used in the document.",
+    "heading": "Doctype Test",
+    "lead": "Ensure a clean <!DOCTYPE html> at the top—avoid quirks mode and render pages with modern, standards-compliant behavior.",
+    "setting": "doctype",
+    "menu": "Doctype",
+    "noCriteria": true
+   },
+   {
+    "slug": "favicon",
+    "name": "Favicon Test",
+    "icon": "favicon.svg",
+    "text": "Check to see if your site is using a favicon properly. Favicons are tiny icons that show up in the URL navigation bar of your browser.",
+    "heading": "Favicon Test",
+    "lead": "Confirm favicon setup — proper files, sizes, and links — for a consistent, branded tab icon across browsers and devices.",
+    "setting": "icon",
+    "menu": "Favicon"
+   },
+   {
+    "slug": "http-status-code",
+    "name": "HTTP Status Code",
+    "icon": "http-status-code.svg",
+    "text": "Status codes for HTTP responses show if a particular HTTP request has been successfully responded to.",
+    "heading": "HTTP Status Code Test",
+    "lead": "Bulk check HTTP Status code of multiple URLs at once. Check live responses across URLs — confirm 200 OK, catch redirect chains, and surface 4xx/5xx errors before users do.",
+    "setting": "http_status_code",
+    "menu": "HTTP Status Code"
+   },
+   {
+    "slug": "xml-sitemap",
+    "name": "XML Sitemap",
+    "icon": "xml-sitemap.svg",
+    "text": "An XML sitemap lists the pages on your website that can be crawled, along with details such as when each was last updated. Check that every page is included.",
+    "heading": "XML Sitemap Test",
+    "lead": "Check XML sitemap presence, syntax, and coverage —index child files, 200-OK URLs, and fresh lastmod for reliable discovery.",
+    "setting": "xml_sitemap",
+    "menu": "XML Sitemap"
+   },
+   {
+    "slug": "html-sitemap",
+    "name": "HTML Sitemap",
+    "icon": "html-sitemap.svg",
+    "text": "An HTML sitemap is a clickable list of a website's pages, made for visitors. Check that your pages are linked from it.",
+    "heading": "HTML Sitemap Test",
+    "lead": "Validate your HTML sitemap — crawlable links, valid URLs, and coverage of key pages for reliable navigation and discovery.",
+    "setting": "html_sitemap",
+    "menu": "HTML Sitemap"
+   }
+  ]
+ },
+ {
+  "id": "performance",
+  "label": "Performance",
+  "intro": "A website’s performance is affected by several factors, and it is imperative that you test all your web pages against every influencing factor. Use the following tools to test your website’s overall performance on Google.",
+  "tools": [
+   {
+    "slug": "google-page-speed-insights",
+    "name": "Google Page Speed",
+    "icon": "google-page-speed.svg",
+    "text": "Examine the Google page speed of each of your web pages. With the aid of our tips, make your web pages fast on all devices.",
+    "heading": "Google Page Speed - Overall Score Test",
+    "lead": "Bulk check Google Page Speed Insights Overall score for multiple URLs. See mobile and desktop PageSpeed scores at a glance — spot bottlenecks and prioritize the fixes that moves the needle towards higher performance.",
+    "setting": "google_overall",
+    "menu": "Overall Score"
+   },
+   {
+    "slug": "google-lighthouse",
+    "name": "Lighthouse",
+    "icon": "lighthouse.svg",
+    "text": "Lighthouse is an open-source, automated tool for enhancing web page quality . It includes audits for SEO, performance, and more.",
+    "heading": "Lighthouse Test",
+    "lead": "Bulk Check Google Lighthouse scores for multiple URLs. Run tests for Performance, Accessibility, Best Practices, and SEO —get category scores and a roadmap of performance improvements.",
+    "setting": "google_lighthouse",
+    "menu": "Lighthouse Score"
+   },
+   {
+    "slug": "google-core-web-vitals",
+    "name": "Core Web Vitals",
+    "icon": "core-web-vitals.svg",
+    "text": "Core Web Vitals are user experience metrics that are part of Google's Page Experience signals. It assesses interactivity with FID, visual stability with CLS, and visual load with LCP.",
+    "heading": "Core Web Vitals Test",
+    "lead": "Bulk check Core web vitals score for multiple URLs. Measure LCP, CLS, and INP across pages —track real-world speed, stability, and responsiveness to elevate user experience.",
+    "setting": "core_web_vitals",
+    "menu": "Core Web Vitals"
+   },
+   {
+    "slug": "mobile-friendliness",
+    "name": "Mobile Friendliness",
+    "icon": "mobile-friendly.svg",
+    "text": "Mobile friendliness test evaluates how easily users can navigate a webpage on mobile devices. Use this test to look for discrepancies and irregularities in mobile usability and overall responsive design.",
+    "heading": "Mobile Friendliness",
+    "lead": "Bulk check mobile friendliness for multiple URLs. Confirm mobile readiness—viewport, layout fit, and tap-target sizing — so pages feel natural on phones and tablets.",
+    "setting": "mobile_friendly",
+    "menu": "Mobile Friendliness"
+   }
+  ]
+ },
+ {
+  "id": "best-practices",
+  "label": "Best practices",
+  "intro": "There are several guidelines to keep in mind when you’re building an HTML-based website. It is important to follow best HTML practices to deliver a flawless user experience and rank better. Utilize the below-mentioned tools to keep your website up to the required standard.",
+  "tools": [
+   {
+    "slug": "gzip-compression",
+    "name": "Gzip Compression",
+    "icon": "gzip-compression.svg",
+    "text": "GZIP is a compression method that is widely used to transfer data over the internet rapidly. Javascript, CSS, and HTML are reduced in size.",
+    "heading": "Gzip Compression Test",
+    "lead": "Bulk-check GZIP across pages - check if the HTML is served with GZIP or not. Reduce payloads, speed up pages, and export clear Pass/Fail results.",
+    "setting": "gzip_compression",
+    "menu": "GZIP Compression"
+   },
+   {
+    "slug": "html-compression",
+    "name": "HTML Compression",
+    "icon": "html-compression.svg",
+    "text": "By detecting similar strings within a text file and temporarily replacing them to decrease overall file size, HTML compression significantly enhances website speed.",
+    "heading": "HTML Compression Test",
+    "lead": "Bulk-check HTML compression across pages. We scan each URL, flag unminified HTML, and help you prioritize quick wins for faster rendering.",
+    "setting": "html_compression",
+    "menu": "HTML Compression"
+   },
+   {
+    "slug": "css-compression",
+    "name": "CSS Compression",
+    "icon": "css-compression.svg",
+    "text": "Reduce the size of the CSS code on your website by using our CSS compressor tool. It is quick and easy.",
+    "heading": "CSS Compression Test",
+    "lead": "Bulk-check CSS compression across pages. We scan each URL’s stylesheets for minification, flag issues, and help you prioritize performance wins.",
+    "setting": "css_compression",
+    "menu": "CSS Compression"
+   },
+   {
+    "slug": "js-compression",
+    "name": "JS Compression",
+    "icon": "js-compression.svg",
+    "text": "To make your website load faster, use our JavaScript compressor tool to reduce the size of JavaScript code.",
+    "heading": "JS Compression Test",
+    "lead": "Test multiple URLs to check whether their JavaScript is minified and compressed. Spot oversized bundles, speed up pages, and export clear Pass/Fail results in a simple report.",
+    "setting": "js_compression",
+    "menu": "JS Compression"
+   },
+   {
+    "slug": "css-caching-test",
+    "name": "CSS Caching",
+    "icon": "css-caching.svg",
+    "text": "Check to see if all CSS resources on your page are being cached by headers. Run the tool and speed up your website the next time a returning user needs the same CSS resource.",
+    "heading": "CSS Caching Test",
+    "lead": "Test multiple URLs to see if their CSS files use browser caching (Cache-Control/ETag). Spot missing caching, cut repeat-visit load times, and reduce bandwidth waste across your site.",
+    "setting": "css_caching_enable",
+    "menu": "CSS caching"
+   },
+   {
+    "slug": "js-caching-test",
+    "name": "JS Caching",
+    "icon": "js-caching.svg",
+    "text": "Test to see if all JavaScript resources on your page are being cached using headers. Run the tool and speed up your website the next time a returning user needs the same JS resource.",
+    "heading": "JS Caching Test",
+    "lead": "Test multiple URLs to check whether their JavaScript files use browser caching (Cache-Control/ETag). Catch no-cache scripts, speed up return visits, and cut repeat downloads across pages.",
+    "setting": "js_caching_enable",
+    "menu": "JS caching"
+   },
+   {
+    "slug": "page-size",
+    "name": "HTML Page Size",
+    "icon": "html-page-size.svg",
+    "text": "Check the HTML size of your page. The HTML size of your website is the total size of the HTML code, it does not include the size of any images, external javascript, or external CSS files.",
+    "heading": "Page Size Test",
+    "lead": "Measure total page weight across multiple URLs, pinpoint bloated assets, and set size targets that make your site feel instantly snappier.",
+    "setting": "page_size",
+    "menu": "Page Size"
+   },
+   {
+    "slug": "nested-tables",
+    "name": "Nested Tables",
+    "icon": "nested-tables.svg",
+    "text": "See if there are any nested tables on your website. An HTML table that has another table inside of it is said to be nested. Nested tables result in the slow rendering of web pages.",
+    "heading": "Nested Tables Test",
+    "lead": "Scan pages for nested tables that hurt accessibility and responsiveness—then clean up markup for modern, flexible layouts.",
+    "setting": "nested_tables",
+    "menu": "Nested Tables",
+    "noCriteria": true
+   },
+   {
+    "slug": "frameset",
+    "name": "Frameset",
+    "icon": "frameset.svg",
+    "text": "Frames divide your browser window into several portions, each of which can load a different HTML document. Users and search engine robots both have problems with frames.",
+    "heading": "Frameset Test",
+    "lead": "Find legacy <frameset> usage in seconds and chart the path to standards-compliant, crawlable, and accessible page structures.",
+    "setting": "frameset",
+    "menu": "Frameset",
+    "noCriteria": true
+   },
+   {
+    "slug": "broken-links",
+    "name": "Broken Links",
+    "icon": "broken-links.svg",
+    "text": "Broken links lead to pages that no longer load. Find links on your page that do not return a 200 status before they frustrate visitors and waste crawl budget.",
+    "heading": "Broken Links Test",
+    "lead": "Broken Links",
+    "setting": "broken_links",
+    "menu": "Broken Links"
+   }
+  ]
+ },
+ {
+  "id": "security",
+  "label": "Security",
+  "intro": "The security of your website is just as important as its performance and user-experience. Poor security protocols may also result in having your website flagged as unsafe by search engines, ultimately affecting its ranking. Use the listed tools to keep your website’s security measures up to date.",
+  "tools": [
+   {
+    "slug": "unsafe-cross-origin-links-test",
+    "name": "Unsafe Cross Origin Links",
+    "icon": "unsafe-cross-origin-links.svg",
+    "text": "Links that open in a new tab should carry rel=\"noopener\" or rel=\"noreferrer\", so the page they open cannot control yours. Check that your external links are safe.",
+    "heading": "Unsafe Cross Origin Links Test",
+    "lead": "Hunt down external links opening in new tabs without safety attributes—stop tabnabbing risks and keep users secure.",
+    "setting": "cross_origin_links",
+    "menu": "Unsafe cross origin links",
+    "noCriteria": true
+   },
+   {
+    "slug": "protocall-relative-resource-links-test",
+    "name": "Protocol Relative Resource Links",
+    "icon": "protocol-relative-resource-links.svg",
+    "text": "Use this test to look for discrepancies and irregularities in resource linking that could cause mixed content issues, insecure connections, or inconsistent behavior across HTTP and HTTPS versions of the site.",
+    "heading": "Protocol relative resource links Test",
+    "lead": "Spot “//” protocol-relative resources and enforce explicit HTTPS — avoid mixed content warnings and inconsistent loads.",
+    "setting": "protocol_relative_resource",
+    "menu": "Protocol relative resource links",
+    "noCriteria": true
+   },
+   {
+    "slug": "content-security-policy-header-test",
+    "name": "Content Security Policy Header",
+    "icon": "content-security.svg",
+    "text": "Modern browsers employ an HTTP response header called Content-Security-Policy to strengthen the security of a web page.",
+    "heading": "Content Security Policy Header Test",
+    "lead": "Verify CSP headers across pages to restrict where scripts and assets load from — reduce XSS exposure with a clear, enforceable policy.",
+    "setting": "content_security_policy_header",
+    "menu": "Content Security Policy Header",
+    "noCriteria": true
+   },
+   {
+    "slug": "x-frame-options-header-test",
+    "name": "X Frame Options Header",
+    "icon": "x-frame-options.svg",
+    "text": "The X-Frame Options HTTP response header can be used to prevent click-jacking attacks by making sure that their content is not included on other sites.",
+    "heading": "X Frame Options Header Test",
+    "lead": "Confirm X-Frame-Options is set correctly to prevent clickjacking — keep your pages from being framed by untrusted sites.",
+    "setting": "x_frame_options_header",
+    "menu": "X Frame Options Header",
+    "noCriteria": true
+   },
+   {
+    "slug": "hsts-header-test",
+    "name": "HSTS Header",
+    "icon": "hsts-header.svg",
+    "text": "Check if the HSTS header is used on your website. HTTP Strict Transport Security pushes browsers to use secure connections when a site is accessible only over HTTPS.",
+    "heading": "HSTS Header Test",
+    "lead": "Ensure HSTS is enabled site-wide so browsers always use HTTPS—shut the door on protocol downgrades and insecure requests.",
+    "setting": "hsts_header",
+    "menu": "HSTS Header",
+    "noCriteria": true
+   },
+   {
+    "slug": "bad-content-type-test",
+    "name": "Bad Content Type",
+    "icon": "bad-content-type.svg",
+    "text": "Every file should be served with the correct Content-Type header so browsers do not have to guess what it is. Check that your HTML, CSS, JavaScript and images are labelled correctly.",
+    "heading": "Bad content Type",
+    "lead": "Check MIME types for pages and assets—serve HTML, CSS, JS, and images with the right headers to prevent broken rendering.",
+    "setting": "bad_content_type",
+    "menu": "Bad content Type",
+    "noCriteria": true
+   },
+   {
+    "slug": "ssl-certificate-test",
+    "name": "SSL Certificate",
+    "icon": "ssl-https.svg",
+    "text": "Test to see if your website is using HTTPS, a secure protocol for sending and receiving data over the Internet. Google is increasingly adopting SSL as a good ranking criterion.",
+    "heading": "SSL Certificate",
+    "lead": "Validate certificate health across domains — correct hostname, valid chain, not expired—so HTTPS remains trusted end to end.",
+    "setting": "ssl_certificate_enable",
+    "menu": "SSL Certificate",
+    "noCriteria": true
+   },
+   {
+    "slug": "safe-browsing-test",
+    "name": "Safe Browsing",
+    "icon": "safe-brouwsing.svg",
+    "text": "Check to see if Google's safe browsing API has classified your website as hosting malware or engaging in phishing behaviour.",
+    "heading": "Safe Browsing Test",
+    "lead": "Check multiple URLs against Google Safe Browsing to ensure your site isn’t flagged—protect user trust before they click.",
+    "setting": "is_safe_browsing",
+    "menu": "Safe browsing",
+    "noCriteria": true
+   },
+   {
+    "slug": "directory-browsing-test",
+    "name": "Directory Browsing",
+    "icon": "directory-browsing.svg",
+    "text": "See if your server supports directory browsing. Visitors won't be able to directly access your directory and browse if it is off. This safeguards your files from public view.",
+    "heading": "Directory Browsing",
+    "lead": "Detect exposed folder listings and lock them down — hide server directories to protect files and keep curious eyes out.",
+    "setting": "folder_browsing_enable",
+    "menu": "Directory Browsing",
+    "noCriteria": true
+   }
+  ]
+ }
+]

@@ -1,0 +1,14 @@
+{
+ "slug": "sign-up-for-webqa",
+ "category": "creating-an-account",
+ "title": "Signing up for a Webqa account",
+ "excerpt": "Create an account with your email address.",
+ "tags": [
+  "Creating an Account"
+ ],
+ "sample": true,
+ "status": "published",
+ "updated": "2026-11-14",
+ "html": "<p>You can sign up with an email address and password, or with your Google account.</p><h2>Signing up with email</h2><ol><li>Click <strong>Sign up free</strong> at the top of any page.</li><li>Enter your email address and choose a password.</li><li>Open the email from Webqa and confirm your address.</li></ol>",
+ "faqs": []
+}

@@ -1,0 +1,15 @@
+{
+ "slug": "customise-test-settings",
+ "category": "tools",
+ "title": "Customising test settings",
+ "excerpt": "Change the pass and fail rules for each test.",
+ "tags": [
+  "Tools",
+  "Settings"
+ ],
+ "sample": true,
+ "status": "published",
+ "updated": "2026-11-14",
+ "html": "<p>Each test has rules, for example the shortest and longest allowed meta title. Open <strong>Customise</strong> under the test form to change them. Your settings are used for the next test you run.</p>",
+ "faqs": []
+}

@@ -1,0 +1,140 @@
+/* Article pages: /articles, /articles/<category>, /articles/<article>.
+   Design: Design/version-1/website/articles/ (articles.png, articles-category.png, articles-single.png). */
+
+/* Category bar under the page title. Scrolls sideways on small screens. */
+.art-nav { border-bottom: 1px solid var(--color-line); }
+.art-nav-inner { display: flex; align-items: center; justify-content: center; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; }
+.art-nav-inner::-webkit-scrollbar { display: none; }
+@media (max-width: 63.99rem) { .art-nav-inner { justify-content: flex-start; } }
+.art-nav a, .art-nav button { position: relative; display: inline-flex; align-items: center; gap: 0.4rem; flex: none; min-height: 3.25rem; padding: 0 0.9rem; color: var(--color-body); font-size: 0.975rem; text-decoration: none; white-space: nowrap; cursor: pointer; transition: color 0.15s; }
+.art-nav a:hover, .art-nav button:hover { color: var(--color-ink); }
+.art-nav a[aria-current="page"] { color: var(--color-brand-600); font-weight: 500; }
+.art-nav a[aria-current="page"]::after { content: ""; position: absolute; left: 0.9rem; right: 0.9rem; bottom: -1px; height: 2px; border-radius: 2px; background: var(--color-brand-600); }
+.art-nav svg { width: 1.15rem; height: 1.15rem; }
+.art-nav .is-icon { padding: 0 0.75rem; }
+
+/* Search panel, opened from the magnifier in the category bar. */
+.art-search { padding-block: 1rem 1.25rem; border-bottom: 1px solid var(--color-line); background: var(--color-surface); }
+.art-search[hidden] { display: none; }
+.art-search-box { position: relative; max-width: 40rem; margin-inline: auto; }
+.art-search-box input { width: 100%; min-height: 3rem; padding: 0.6rem 1rem 0.6rem 2.75rem; border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-page); color: var(--color-ink); outline: none; }
+.art-search-box input:focus { border-color: var(--color-brand-500); background: #fff; }
+.art-search-box svg { position: absolute; left: 1rem; top: 50%; width: 1.1rem; height: 1.1rem; color: var(--color-muted); transform: translateY(-50%); }
+.art-results { max-width: 40rem; margin: 0.5rem auto 0; }
+.art-results a { display: block; padding: 0.6rem 1rem; border-radius: 0.75rem; color: var(--color-ink); text-decoration: none; }
+.art-results a:hover, .art-results a:focus { background: var(--color-brand-50); }
+.art-results small { display: block; color: var(--color-muted); font-size: 0.8rem; }
+.art-results p { padding: 0.6rem 1rem; color: var(--color-muted); font-size: 0.95rem; }
+
+/* Tag pills. */
+.art-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.art-tag { display: inline-flex; align-items: center; padding: 0.2rem 0.65rem; border-radius: 0.4rem; background: var(--color-brand-50); color: var(--color-brand-600); font-size: 0.8rem; line-height: 1.5; text-decoration: none; }
+a.art-tag:hover { background: var(--color-brand-100); }
+
+/* Cards. */
+.art-grid { display: grid; gap: 2.5rem 1.75rem; }
+@media (min-width: 40rem) { .art-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 64rem) { .art-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem 2.5rem; } }
+.art-card { display: flex; flex-direction: column; gap: 1rem; }
+.art-card-img { display: block; overflow: hidden; border-radius: 0.75rem; aspect-ratio: 5 / 3; background: var(--color-brand-50); }
+.art-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
+.art-card:hover .art-card-img img { transform: scale(1.03); }
+.art-card h3 { font-size: 1.2rem; line-height: 1.35; letter-spacing: -0.01em; }
+.art-card h3 a { color: var(--color-ink); text-decoration: none; }
+.art-card h3 a:hover { color: var(--color-brand-600); }
+
+/* Featured article at the top of /articles and of each category. */
+.art-feature { display: grid; gap: 1.75rem; align-items: center; }
+@media (min-width: 56rem) { .art-feature { grid-template-columns: 1.05fr 1fr; gap: 3.5rem; } }
+.art-feature-img { display: block; overflow: hidden; border-radius: 1rem; aspect-ratio: 5 / 3; background: var(--color-brand-50); }
+.art-feature-img img { width: 100%; height: 100%; object-fit: cover; }
+.art-feature h2 { margin-top: 1.1rem; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.1rem); line-height: 1.25; }
+.art-feature h2 a { color: var(--color-ink); text-decoration: none; }
+.art-feature h2 a:hover { color: var(--color-brand-600); }
+
+/* Section heading with "View all". */
+.art-section-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.art-section-head h2 { font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem); }
+
+/* Pager. */
+.art-pager { display: flex; justify-content: center; gap: 0.5rem; margin-top: 3.5rem; }
+.art-pager a, .art-pager span { display: grid; place-items: center; min-width: 2.5rem; height: 2.5rem; padding: 0 0.6rem; border: 1px solid var(--color-line); border-radius: 0.6rem; background: var(--color-surface); color: var(--color-ink); text-decoration: none; }
+.art-pager a:hover { border-color: var(--color-brand-500); color: var(--color-brand-600); }
+.art-pager [aria-current="page"] { border-color: var(--color-brand-600); background: var(--color-brand-600); color: #fff; }
+.art-pager .is-off { color: var(--color-muted); opacity: 0.5; }
+
+/* Light call-to-action band (different from the blue CtaBand used on other pages). */
+.art-cta { position: relative; overflow: hidden; padding: 3.5rem 1.5rem; border-radius: 1.25rem; background: linear-gradient(100deg, #c7dcff 0%, #e3eeff 45%, #d4f6fb 100%); text-align: center; }
+.art-cta::before { content: "W"; position: absolute; left: 4%; bottom: -0.25em; color: rgb(30 95 194 / 0.07); font-size: clamp(12rem, 20vw, 20rem); font-weight: 700; line-height: 1; pointer-events: none; }
+.art-cta h2 { position: relative; max-width: 40rem; margin-inline: auto; font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem); line-height: 1.2; }
+.art-cta .btn { position: relative; margin-top: 1.75rem; }
+
+/* Single article. */
+.art-layout { display: grid; gap: 2rem; }
+@media (min-width: 64rem) { .art-layout { grid-template-columns: 16.5rem minmax(0, 44rem); justify-content: center; gap: 3.5rem; } }
+/* Contents list: same look as the tool pages' "Content" block (src/styles/tool.css .toc-panel). */
+.art-toc { display: none; }
+@media (min-width: 64rem) { .art-toc { display: block; position: sticky; top: 6rem; align-self: start; max-height: calc(100dvh - 8rem); overflow-y: auto; padding: 1rem 0.6rem 0.75rem; border-radius: 1rem; background: #e9edf5; } }
+.art-toc p { margin: 0 0 0.6rem; padding: 0 0.75rem; color: var(--color-ink); font-size: 1.0625rem; font-weight: 500; }
+.art-toc a { display: block; padding: 0.45rem 0.75rem; border-radius: 0.5rem; color: var(--color-body); font-size: 0.9375rem; line-height: 1.35; text-decoration: none; transition: background-color 0.15s, color 0.15s; }
+.art-toc a + a { margin-top: 0.125rem; }
+.art-toc a:hover { background: #fff; color: var(--color-ink); }
+.art-toc a[aria-current="true"], .art-toc a[aria-current="true"]:hover { background: var(--color-brand-100); color: var(--color-brand-600); font-weight: 500; }
+.art-toc-mobile { border-radius: 1rem; background: #e9edf5; }
+.art-toc-mobile summary { display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1.1rem; color: var(--color-ink); font-weight: 500; }
+.art-toc-mobile summary::after { content: ""; width: 0.5rem; height: 0.5rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform 0.15s; }
+.art-toc-mobile[open] summary::after { transform: rotate(-135deg); }
+.art-toc-mobile ol { padding: 0 1.1rem 0.9rem; }
+.art-toc-mobile a { display: block; padding: 0.35rem 0; color: var(--color-body); font-size: 0.95rem; text-decoration: none; }
+@media (min-width: 64rem) { .art-toc-mobile { display: none; } }
+
+.art-meta { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; color: var(--color-muted); font-size: 0.9rem; }
+.art-head { max-width: 62rem; margin-inline: auto; text-align: center; }
+.art-head .art-tags { justify-content: center; }
+.art-head h1 { max-width: 52rem; margin: 1.25rem auto 0; font-size: clamp(2rem, 1.3rem + 2.6vw, 3.25rem); font-weight: 700; line-height: 1.12; letter-spacing: -0.03em; }
+.art-head .art-meta { justify-content: center; margin-top: 1.25rem; }
+/* Featured picture: no wider than the article text (44rem) and cut to a wide 2:1 strip, so it does
+   not take over the screen. object-position keeps the middle of the picture. */
+.art-hero { display: block; width: 100%; max-width: 44rem; height: auto; aspect-ratio: 2 / 1; margin: 2.25rem auto 0; object-fit: cover; object-position: center; border-radius: 1.25rem; box-shadow: var(--shadow-card); }
+@media (max-width: 40rem) { .art-hero { aspect-ratio: 16 / 9; margin-top: 1.75rem; } }
+
+/* Article body text. */
+.prose { color: var(--color-body); font-size: 1.0625rem; line-height: 1.75; }
+.prose > * + * { margin-top: 1.25rem; }
+.prose h2 { margin-top: 3rem; font-size: clamp(1.45rem, 1.2rem + 0.9vw, 1.9rem); line-height: 1.25; scroll-margin-top: 6rem; }
+.prose h3 { margin-top: 2.25rem; font-size: 1.3rem; line-height: 1.3; }
+.prose h4 { margin-top: 1.75rem; font-size: 1.1rem; }
+.prose h2 + *, .prose h3 + *, .prose h4 + * { margin-top: 0.85rem; }
+.prose a { color: var(--color-brand-600); text-decoration: underline; text-decoration-color: rgb(30 95 194 / 0.35); text-underline-offset: 4px; }
+.prose a:hover { text-decoration-color: currentColor; }
+.prose strong { color: var(--color-ink); font-weight: 500; }
+.prose ul { padding: 1.4rem 1.6rem 1.4rem 2.6rem; border-radius: 0.9rem; background: #edf2fa; list-style: none; }
+.prose ul li { position: relative; }
+.prose ul li::before { content: ""; position: absolute; left: -1.2rem; top: 0.68em; width: 0.45rem; height: 0.45rem; border-radius: 999px; background: var(--color-brand-500); }
+.prose ol { padding-left: 1.5rem; list-style: decimal; }
+.prose ol li::marker { color: var(--color-brand-600); font-weight: 500; }
+.prose li + li { margin-top: 0.6rem; }
+.prose li > ul, .prose li > ol { margin-top: 0.6rem; }
+.prose img { width: 100%; height: auto; border: 1px solid var(--color-line); border-radius: 0.9rem; }
+.prose blockquote { padding: 1rem 1.25rem; border-radius: 0.9rem; background: var(--color-amber-soft); color: var(--color-ink); }
+.prose code { padding: 0.1rem 0.35rem; border-radius: 0.35rem; background: #edf2fa; color: var(--color-ink); font-size: 0.9em; }
+.prose pre { overflow-x: auto; padding: 1rem 1.25rem; border-radius: 0.9rem; background: #1b2230; color: #e6edf7; }
+.prose pre code { padding: 0; background: none; color: inherit; }
+.prose table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.95rem; }
+.prose th, .prose td { padding: 0.6rem 0.9rem; border: 1px solid var(--color-line); text-align: left; vertical-align: top; }
+.prose th { background: var(--color-page); color: var(--color-ink); font-weight: 500; }
+
+/* Share and "Was this post helpful?". */
+.art-after { display: grid; gap: 2rem; padding-top: 2.5rem; border-top: 1px solid var(--color-line); }
+@media (min-width: 40rem) { .art-after { grid-template-columns: 1fr auto; } }
+.art-after h2 { font-size: 1.1rem; }
+.art-share { display: flex; gap: 0.75rem; margin-top: 1rem; }
+.art-share a, .art-share button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-surface); color: var(--color-ink); cursor: pointer; transition: border-color 0.15s, color 0.15s, transform 0.15s; }
+.art-share a:hover, .art-share button:hover { border-color: var(--color-brand-500); color: var(--color-brand-600); transform: translateY(-1px); }
+.art-share svg { width: 1.15rem; height: 1.15rem; }
+.art-helpful { display: flex; gap: 1.5rem; margin-top: 1rem; }
+.art-helpful button { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; color: var(--color-body); font-size: 0.85rem; cursor: pointer; transition: color 0.15s; }
+.art-helpful button:hover, .art-helpful button[aria-pressed="true"] { color: var(--color-brand-600); }
+.art-helpful svg { width: 1.6rem; height: 1.6rem; }
+.art-thanks { margin-top: 0.75rem; color: var(--color-green-ink); font-size: 0.9rem; }
+.art-thanks[hidden] { display: none; }

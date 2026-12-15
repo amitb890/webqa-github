@@ -1,0 +1,15 @@
+{
+ "slug": "how-many-pages-can-webqa-crawl",
+ "category": "faqs",
+ "title": "How many pages can Webqa crawl?",
+ "excerpt": "Limits on pages per project.",
+ "tags": [
+  "FAQ",
+  "Projects"
+ ],
+ "sample": true,
+ "status": "published",
+ "updated": "2026-11-14",
+ "html": "<p>Webqa is built for large websites. [Confirm the page limits per plan before publishing.]</p>",
+ "faqs": []
+}

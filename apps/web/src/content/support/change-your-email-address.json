@@ -1,0 +1,14 @@
+{
+ "slug": "change-your-email-address",
+ "category": "my-account",
+ "title": "Changing your email address",
+ "excerpt": "Update the email address you use to log in.",
+ "tags": [
+  "My Account"
+ ],
+ "sample": true,
+ "status": "published",
+ "updated": "2026-11-14",
+ "html": "<p>[Confirm whether users can change their email address themselves, then describe the steps.]</p>",
+ "faqs": []
+}

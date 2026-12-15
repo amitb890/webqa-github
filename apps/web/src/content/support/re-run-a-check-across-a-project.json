@@ -1,0 +1,15 @@
+{
+ "slug": "re-run-a-check-across-a-project",
+ "category": "faqs",
+ "title": "Can I re-run one check across a whole project?",
+ "excerpt": "Re-run a single check after fixing an issue.",
+ "tags": [
+  "FAQ",
+  "Audits"
+ ],
+ "sample": true,
+ "status": "published",
+ "updated": "2026-11-14",
+ "html": "<p>Yes. Open the project, choose the check, and re-run it. Webqa checks that one thing on every page in the project, without re-crawling the site.</p>",
+ "faqs": []
+}

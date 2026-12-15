@@ -1,0 +1,14 @@
+{
+ "slug": "verification-email-not-received",
+ "category": "creating-an-account",
+ "title": "Not getting the verification email",
+ "excerpt": "What to do if the email to confirm your account does not arrive.",
+ "tags": [
+  "Creating an Account"
+ ],
+ "sample": true,
+ "status": "published",
+ "updated": "2026-11-14",
+ "html": "<ul><li>Check your spam or junk folder.</li><li>Make sure the email address you entered is correct.</li><li>Wait a few minutes, then ask for a new email. [Add where.]</li></ul><p>Still nothing? [Add how to contact Webqa support.]</p>",
+ "faqs": []
+}

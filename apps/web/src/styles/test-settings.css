@@ -1,0 +1,158 @@
+/* Test Settings panel (homepage). Markup: src/components/TestSettings.astro. */
+.ts { margin-top: 0.75rem; text-align: left; }
+.ts-toggle-row { display: flex; justify-content: flex-end; max-width: 42rem; margin-inline: auto; padding-right: 0.5rem; }
+.ts-toggle { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.5rem; padding: 0 0.5rem; border-radius: 0.5rem; color: var(--color-ink); font-weight: 500; cursor: pointer; }
+.ts-toggle:hover { color: var(--color-brand-600); }
+.ts-toggle svg { transition: transform 0.2s; }
+.ts-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+.ts-panel { position: relative; max-width: 57rem; margin: 0.5rem auto 0; background: #fff; border: 1px solid var(--color-line); border-radius: 1rem; box-shadow: var(--shadow-card); font-size: 0.9375rem; line-height: 1.5; }
+.ts-panel[hidden] { display: none; }
+
+.ts-saved { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0.75rem 0.75rem 0; padding: 0.5rem 0.9rem; border-radius: 0.5rem; background: var(--color-green-soft); color: var(--color-green-ink); }
+.ts-saved[hidden] { display: none; }
+.ts-saved button { display: flex; padding: 0.25rem; color: inherit; cursor: pointer; opacity: 0.7; }
+.ts-saved button:hover { opacity: 1; }
+
+.ts-body { display: grid; }
+@media (min-width: 48rem) { .ts-body { grid-template-columns: 17rem minmax(0, 1fr); } }
+
+/* ---- Left column ---- */
+.ts-side { padding: 1.1rem 0 1.25rem 0.9rem; border-bottom: 1px solid var(--color-line); }
+@media (min-width: 48rem) { .ts-side { border-bottom: 0; border-right: 1px solid var(--color-line); } }
+
+.ts-switch { display: inline-flex; align-items: center; gap: 0.6rem; margin: 0 0 0.6rem 0.5rem; color: var(--color-brand-600); cursor: pointer; }
+.ts-switch input { position: absolute; opacity: 0; width: 2.25rem; height: 1.15rem; margin: 0; cursor: pointer; }
+.ts-switch-track { position: relative; width: 2.25rem; height: 1.15rem; border: 1.5px solid var(--color-muted); border-radius: 999px; transition: border-color 0.15s, background-color 0.15s; }
+.ts-switch-track::after { content: ""; position: absolute; top: 50%; left: 0.15rem; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--color-muted); transform: translateY(-50%); transition: left 0.15s, background-color 0.15s; }
+.ts-switch input:checked + .ts-switch-track { border-color: #3fa34d; background: #eaf6ec; }
+.ts-switch input:checked + .ts-switch-track::after { left: calc(100% - 0.85rem); background: #3fa34d; }
+.ts-switch input:focus-visible + .ts-switch-track { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+
+.ts-group { border-bottom: 1px solid var(--color-line); }
+.ts-group-head { display: flex; align-items: center; gap: 0.75rem; padding-left: 0.5rem; }
+.ts-group-btn { display: flex; flex: 1; align-items: center; justify-content: space-between; min-height: 3.1rem; padding-right: 0.9rem; color: var(--color-ink); font-size: 1.0625rem; font-weight: 500; text-align: left; cursor: pointer; }
+.ts-group-btn:hover { color: var(--color-brand-600); }
+.ts-plus { position: relative; width: 0.75rem; height: 0.75rem; color: var(--color-brand-500); }
+.ts-plus::before, .ts-plus::after { content: ""; position: absolute; top: 50%; left: 0; width: 100%; height: 2px; margin-top: -1px; border-radius: 1px; background: currentColor; transition: transform 0.2s; }
+.ts-plus::after { transform: rotate(90deg); }
+.ts-group-btn[aria-expanded="true"] .ts-plus::after { transform: rotate(0deg); }
+
+.ts-tests { margin: 0 0 0.6rem; padding: 0; list-style: none; }
+.ts-tests[hidden] { display: none; }
+.ts-test { display: flex; align-items: center; gap: 0.6rem; padding-left: 1.75rem; border-radius: 0.25rem 0 0 0.25rem; }
+.ts-test-btn { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 2rem; padding: 0.3rem 0.8rem 0.3rem 0; color: var(--color-body); text-align: left; cursor: pointer; }
+.ts-test-btn svg { visibility: hidden; flex: none; }
+.ts-test:hover { background: var(--color-brand-50); }
+.ts-test:hover .ts-test-btn { color: var(--color-ink); }
+.ts-test.is-active { background: var(--color-brand-500); }
+.ts-test.is-active .ts-test-btn { color: #fff; }
+.ts-test.is-active .ts-test-btn svg { visibility: visible; }
+.ts-test.is-active .ts-box { border-color: #fff; }
+.ts-reset { margin: 1.1rem 0.9rem 0 0; text-align: center; }
+
+/* ---- Checkboxes, radios, small inputs ---- */
+.ts-box, .ts-radio { appearance: none; flex: none; width: 1rem; height: 1rem; margin: 0; border: 1.5px solid #c3cbd9; background: #fff; cursor: pointer; transition: background-color 0.12s, border-color 0.12s; }
+.ts-box { border-radius: 0.25rem; }
+.ts-radio { border-radius: 50%; }
+.ts-box:hover, .ts-radio:hover { border-color: var(--color-brand-500); }
+.ts-box:checked { border-color: var(--color-brand-600); background: var(--color-brand-600) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 8.3 2.7 2.7L12 5.5'/%3E%3C/svg%3E") center / 100% no-repeat; }
+.ts-box:indeterminate { border-color: var(--color-brand-600); background: var(--color-brand-600) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4.5 8h7'/%3E%3C/svg%3E") center / 100% no-repeat; }
+.ts-radio:checked { border-color: var(--color-brand-600); background: radial-gradient(circle, var(--color-brand-600) 0 38%, #fff 42%); }
+.ts-box:disabled, .ts-radio:disabled { opacity: 0.45; cursor: not-allowed; }
+.ts-box:focus-visible, .ts-radio:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+
+.ts-num { width: 3.6rem; height: 1.9rem; margin: 0 0.15rem; padding: 0 0.3rem; border: 1px solid var(--color-line); border-radius: 0.4rem; background: #fff; color: var(--color-ink); text-align: center; outline: none; }
+.ts-num:focus, .ts-textarea:focus, .ts-input:focus { border-color: var(--color-brand-500); }
+/* No up/down arrows inside the small number boxes: they hide the number. */
+.ts-num { appearance: textfield; -moz-appearance: textfield; }
+.ts-num::-webkit-outer-spin-button, .ts-num::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.ts-textarea, .ts-input { display: block; width: calc(100% - 1.65rem); max-width: 30rem; margin: 0.5rem 0 0 1.65rem; padding: 0.55rem 0.75rem; border: 1px solid var(--color-line); border-radius: 0.5rem; background: #fff; color: var(--color-ink); outline: none; }
+.ts-textarea::placeholder, .ts-input::placeholder { color: var(--color-muted); }
+
+/* ---- Right column ---- */
+.ts-main { min-width: 0; padding: 1.1rem 1.1rem 1.5rem; }
+@media (min-width: 48rem) { .ts-main { padding: 1.4rem 1.75rem 2rem; } }
+.ts-pane[hidden] { display: none; }
+.ts-pane { scroll-margin-top: 5rem; }
+.ts-pane-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
+.ts-pane-head h3 { font-size: 1.25rem; letter-spacing: -0.01em; }
+
+.ts-devices { display: flex; gap: 0.5rem; }
+.ts-devices button { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.1rem; padding: 0 0.9rem; border: 1px solid var(--color-line); border-radius: 999px; color: var(--color-muted); cursor: pointer; transition: color 0.15s, border-color 0.15s, background-color 0.15s; }
+.ts-devices button:hover { color: var(--color-ink); }
+.ts-devices button[aria-pressed="true"] { border-color: var(--color-brand-600); background: var(--color-brand-50); color: var(--color-brand-600); }
+/* Score panes show one device at a time. */
+.ts-pane[data-device="desktop"] .ts-metric[data-device="mobile"],
+.ts-pane[data-device="mobile"] .ts-metric[data-device="desktop"] { display: none; }
+
+.ts-box-area { padding: 1.25rem 1.1rem 1.1rem; border-radius: 0.9rem; background: #f3f5fa; }
+@media (min-width: 48rem) { .ts-box-area { padding: 1.5rem 1.6rem 1.25rem; } }
+.ts-note, .ts-text { margin-bottom: 0.9rem; color: var(--color-muted); }
+.ts-text { color: var(--color-body); }
+.ts-heading { margin: 1.4rem 0 0.7rem; font-size: 1rem; font-weight: 500; letter-spacing: 0; }
+.ts-heading:first-child { margin-top: 0; }
+.ts-row { margin-bottom: 0.7rem; }
+.ts-row.is-radio { margin-bottom: 0.55rem; }
+.ts-check { display: flex; align-items: flex-start; gap: 0.65rem; color: var(--color-body); cursor: pointer; }
+.ts-check > .ts-box, .ts-check > .ts-radio { margin-top: 0.22rem; }
+.ts-check:has(:disabled) { color: var(--color-muted); cursor: not-allowed; }
+.ts-row:has([data-ts-casing]) { margin-top: 1.3rem; }
+.ts-row:has([data-ts-casing]) .ts-check { color: var(--color-ink); font-weight: 500; }
+
+.ts-actions { display: flex; align-items: center; justify-content: flex-end; gap: 1.25rem; margin-top: 1.5rem; }
+.ts-cancel { min-height: 2.75rem; padding: 0 0.75rem; color: var(--color-muted); font-weight: 500; cursor: pointer; }
+.ts-cancel:hover { color: var(--color-ink); }
+
+/* ---- Score sliders ---- */
+.ts-metric { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1.5rem; }
+.ts-metric-main { flex: 1; min-width: 0; max-width: 19rem; }
+.ts-metric-head { display: flex; align-items: center; gap: 0.5rem; }
+.ts-help { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 1.05rem; height: 1.05rem; border: 1px solid #b9c2d2; border-radius: 50%; color: var(--color-muted); font-size: 0.7rem; line-height: 1; cursor: help; }
+.ts-tip { position: absolute; z-index: 5; bottom: calc(100% + 0.5rem); left: 50%; display: none; width: 16rem; max-width: 70vw; padding: 0.7rem 0.8rem; border-radius: 0.6rem; background: var(--color-ink); color: #fff; font-size: 0.8125rem; line-height: 1.45; text-align: left; transform: translateX(-50%); box-shadow: var(--shadow-lift); cursor: default; }
+.ts-help:hover .ts-tip, .ts-help:focus .ts-tip, .ts-help:focus-within .ts-tip { display: block; }
+/* "?" after a tick-box rule (e.g. Enable Casing Checks), with a link in the tooltip. The tooltip opens on
+   hover and on keyboard focus; the invisible ::after bridges the gap so the pointer can reach the link. */
+.ts-row.has-help { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.ts-row.has-help > .ts-help { flex: none; }
+.ts-tip::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 0.6rem; }
+.ts-tip-link { display: inline-block; margin-top: 0.5rem; color: #9ec3ff; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.ts-tip-link:hover { color: #fff; }
+/* A rule that is always checked: ticked and greyed, with a small label. */
+.ts-row.is-fixed .ts-box { opacity: 0.55; cursor: not-allowed; }
+.ts-fixed { display: inline-block; margin-left: 0.35rem; padding: 0.05rem 0.5rem; border-radius: 999px; background: var(--color-brand-50); color: var(--color-brand-600); font-size: 0.75rem; font-weight: 500; vertical-align: 0.1em; white-space: nowrap; }
+.ts-band { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.3rem; }
+.ts-band:first-of-type { margin-top: 0.55rem; }
+.ts-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; }
+.ts-dot.is-poor { background: #ef4444; }
+.ts-dot.is-average { background: #f59e42; }
+.ts-dot.is-good { background: #34b36b; }
+
+.ts-slider { display: flex; align-items: center; gap: 0.7rem; margin-top: 0.6rem; padding-left: 1.65rem; color: var(--color-muted); font-size: 0.8125rem; }
+.ts-slider input { --good: #34b36b; --avg: #f59e42; --poor: #ef4444; appearance: none; flex: 1; min-width: 0; height: 1.25rem; margin: 0; background: transparent; cursor: pointer; }
+.ts-slider input.is-lower { --track: linear-gradient(to right, var(--good) 0 var(--a), var(--avg) var(--a) var(--b), var(--poor) var(--b) 100%); }
+.ts-slider input.is-higher { --track: linear-gradient(to right, var(--poor) 0 var(--a), var(--avg) var(--a) var(--b), var(--good) var(--b) 100%); }
+.ts-slider input::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--track); }
+.ts-slider input::-moz-range-track { height: 3px; border-radius: 2px; background: var(--track); }
+.ts-slider input::-webkit-slider-thumb { appearance: none; width: 0.7rem; height: 0.7rem; margin-top: calc(1.5px - 0.35rem); border: 0; border-radius: 50%; background: var(--color-ink); box-shadow: 0 0 0 3px #f3f5fa; }
+.ts-slider input::-moz-range-thumb { width: 0.7rem; height: 0.7rem; border: 0; border-radius: 50%; background: var(--color-ink); box-shadow: 0 0 0 3px #f3f5fa; }
+.ts-slider input:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; border-radius: 4px; }
+.ts-metric:has(.ts-metric-head .ts-box:not(:checked)) .ts-slider, .ts-metric:has(.ts-metric-head .ts-box:not(:checked)) .ts-value { opacity: 0.45; }
+
+.ts-value { display: block; flex: none; color: var(--color-muted); font-size: 0.8125rem; }
+.ts-value-row { display: flex; align-items: center; gap: 0.3rem; margin-top: 0.15rem; }
+.ts-value .ts-num { width: 3.2rem; height: 2.1rem; margin: 0; font-size: 1rem; }
+
+/* ---- HTTP status codes ---- */
+.ts-http-grid { display: grid; gap: 0.5rem 2rem; align-items: start; }
+@media (min-width: 40rem) { .ts-http-grid { grid-template-columns: 1fr 1fr; } }
+.ts-http-group summary { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #d9dfeb; color: var(--color-ink); font-weight: 500; }
+.ts-http-group .ts-check { margin-top: 0.5rem; }
+.ts-http-group[open] { padding-bottom: 0.75rem; }
+.ts-caret { width: 0.45rem; height: 0.45rem; margin-right: 0.3rem; border-right: 1.8px solid currentColor; border-bottom: 1.8px solid currentColor; transform: rotate(45deg); transition: transform 0.2s; }
+.ts-http-group[open] .ts-caret { transform: rotate(-135deg); }
+
+/* "Settings saved" next to the Test Settings button, after Done closes the panel. */
+.ts-saved-note { margin-left: 0.6rem; padding: 0.1rem 0.6rem; border-radius: 999px; background: var(--color-green-soft); color: var(--color-green-ink); font-size: 0.8125rem; }
+.ts-saved-note[hidden] { display: none; }
+.ts-toggle-row { align-items: center; }

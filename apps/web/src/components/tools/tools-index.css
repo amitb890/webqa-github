@@ -1,0 +1,16 @@
+@reference "../../styles/global.css";
+.tool-tab { @apply flex min-h-13 items-center gap-2 rounded-xl border border-line bg-white px-5 text-left font-medium text-ink shadow-card transition-colors hover:border-brand-100 hover:text-brand-600 lg:w-full; }
+.tool-tab[aria-selected="true"] { @apply border-brand-600 bg-brand-600 text-white; }
+.tool-tab-count { @apply rounded-full bg-brand-50 px-2 py-0.5 text-xs text-brand-600 lg:ml-auto; }
+.tool-tab[aria-selected="true"] .tool-tab-count { @apply bg-white/20 text-white; }
+.tool-tab-arrow { @apply hidden; }
+@media (min-width: 64rem) { .tool-tab[aria-selected="true"] .tool-tab-arrow { display: block; } }
+
+.tool-panel[hidden] { display: none; }
+/* While searching, groups follow one another: space them out. */
+.is-searching .tool-panel + .tool-panel { @apply mt-12 border-t border-line pt-10; }
+
+.tool-link { @apply -mx-4 flex h-full gap-4 rounded-xl border border-transparent p-4 no-underline transition-colors; }
+.tool-link:hover, .tool-link:focus-visible { @apply border-line bg-page; }
+.tool-name { @apply block text-lg font-medium text-brand-600; }
+.tool-text { @apply mt-1 block text-[0.9375rem] leading-relaxed text-body; }

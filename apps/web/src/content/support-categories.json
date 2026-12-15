@@ -1,0 +1,8 @@
+[
+ { "slug": "getting-started", "name": "Getting Started", "description": "First steps: your first project, your first audit and reading the results.", "icon": "rocket" },
+ { "slug": "billing-and-payments", "name": "Billing & Payments", "description": "Plans, invoices and payment details.", "icon": "card" },
+ { "slug": "my-account", "name": "My Account", "description": "Password, email address and account settings.", "icon": "user" },
+ { "slug": "creating-an-account", "name": "Creating an Account", "description": "Signing up with email or Google, and verifying your account.", "icon": "user-plus" },
+ { "slug": "tools", "name": "Tools", "description": "The free SEO tools, test settings and testing many URLs at once.", "icon": "wrench" },
+ { "slug": "faqs", "name": "Frequently Asked Questions", "description": "Short answers to the questions we hear most often.", "icon": "question" }
+]

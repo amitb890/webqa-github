@@ -1,0 +1,15 @@
+/* Homepage tabs (were scoped styles in index.astro). */
+@reference "../../styles/global.css";
+.persona-tab { @apply flex flex-col items-center gap-2 px-2 pb-3 pt-2 text-center font-medium text-muted transition-colors hover:text-ink; }
+.persona-tab[aria-selected="true"] { @apply text-brand-600; box-shadow: inset 0 -2px 0 var(--color-brand-600); }
+
+.problem-tab { @apply block w-full px-6 py-5 text-left transition-shadow; }
+.problem-tab[aria-selected="true"] { @apply shadow-lift; border-color: var(--color-brand-100); }
+.problem-text { @apply mt-2 block text-[0.9875rem] text-body; }
+/* With tabs running, only the open item shows its text. */
+.tabs-ready .problem-tab:not([aria-selected="true"]) .problem-text { @apply hidden; }
+.problem-caret { width: 0.5rem; height: 0.5rem; border-right: 2px solid var(--color-brand-600); border-bottom: 2px solid var(--color-brand-600); transform: rotate(-45deg); transition: transform 0.2s; }
+.problem-tab[aria-selected="true"] .problem-caret { transform: rotate(45deg); }
+
+.pill-tab { @apply min-h-11 min-w-max rounded-full px-6 font-medium text-body transition-colors hover:bg-brand-50; }
+.pill-tab[aria-selected="true"] { @apply bg-brand-600 text-white; }

@@ -1,0 +1,28 @@
+{
+  "name": "webqa-v2",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Webqa version 2: the website (Next.js + React), the API, the tests and the database, in one workspace.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @webqa/web",
+    "build": "npm run build -w @webqa/web",
+    "start": "npm run start -w @webqa/web",
+    "test": "npm test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:generate": "npm run generate -w @webqa/db",
+    "db:migrate": "npm run migrate -w @webqa/db",
+    "db:studio": "npm run studio -w @webqa/db"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "typescript": "5.9.3"
+  }
+}

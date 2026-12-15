@@ -1,0 +1,5 @@
+{
+  "//": "Tests that are built and shipped. Key = test key in test-settings.json, value = the check's name in @webqa/checks. Only these show in the Test Settings panel, on the analysis page, in the loader, and run on their tool page. Add a test here only when it is finished (Amit, 2026-11-14: reveal tests one by one).",
+  "title": "meta-title",
+  "description": "meta-description"
+}

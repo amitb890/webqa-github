@@ -1,0 +1,15 @@
+{
+ "slug": "run-your-first-audit",
+ "category": "getting-started",
+ "title": "Running your first website audit",
+ "excerpt": "What happens during an audit and where to find the results.",
+ "tags": [
+  "Getting Started",
+  "Audits"
+ ],
+ "sample": true,
+ "status": "published",
+ "updated": "2026-11-14",
+ "html": "<p>An audit checks every page in a project against your test settings.</p><h2>Starting an audit</h2><ol><li>Open the project.</li><li>Click <strong>Run audit</strong>.</li><li>Leave the page open or come back later: the audit carries on without you.</li></ol><h2>Reading the results</h2><p>Each page shows a pass or fail for every check, such as meta title, meta description, canonical tag, robots meta, URL slug and images.</p>",
+ "faqs": []
+}

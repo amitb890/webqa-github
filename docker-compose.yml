@@ -1,0 +1,37 @@
+# Local services for development: PostgreSQL (and, later, Redis for the job queue).
+#
+#   docker compose up -d            start PostgreSQL on localhost:5432
+#   then in apps/web/.env.local:    DATABASE_URL=postgres://webqa:webqa@localhost:5432/webqa
+#   npm run db:migrate              create the tables
+#
+# Without Docker the app falls back to the embedded PGlite database (see .env.example).
+# The production setup (Caddy, app, workers, PostgreSQL, Redis on the VPS) is not decided yet; this file is for
+# local work only. The password below is for a local container, never use it on a server.
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: webqa
+      POSTGRES_PASSWORD: webqa
+      POSTGRES_DB: webqa
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U webqa -d webqa"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Job queue (BullMQ), not used yet: the app has an in-process queue (apps/web/src/server/runner.ts) whose state
+  # lives in the tests table. Uncomment when test runs move to separate worker processes.
+  # redis:
+  #   image: redis:7-alpine
+  #   restart: unless-stopped
+  #   ports:
+  #     - "127.0.0.1:6379:6379"
+
+volumes:
+  postgres-data:

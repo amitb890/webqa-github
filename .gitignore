@@ -1,0 +1,20 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local database (PGlite) and other local data
+.data/
+
+# Environment files: only the example is committed
+.env
+.env.*
+!.env.example
+
+.DS_Store
+
+# Production secrets on the server
+deploy/production.env

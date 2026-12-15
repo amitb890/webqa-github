@@ -1,0 +1,52 @@
+# Production on the VPS: PostgreSQL + the Webqa app. Read README.md in this folder first.
+#
+#   cp production.env.example production.env      then fill in the passwords
+#   docker compose --env-file production.env up -d --build
+#
+# The app listens on 127.0.0.1:3000 only; the web server already on the VPS (or Caddy) sends traffic to it.
+# PostgreSQL is not reachable from outside the server.
+name: webqa
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: webqa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in production.env}
+      POSTGRES_DB: webqa
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U webqa -d webqa"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # More connections than the app's pool (DATABASE_POOL_MAX) times its processes, plus room for backups.
+    command: ["postgres", "-c", "max_connections=100", "-c", "shared_buffers=512MB"]
+
+  # Applies database migrations, then exits. The app starts only after it succeeds.
+  migrate:
+    build: { context: .., args: { NEXT_PUBLIC_SITE_URL: "${SITE_URL:-https://webqa.co}" } }
+    image: webqa-web
+    environment:
+      DATABASE_URL: postgres://webqa:${POSTGRES_PASSWORD}@postgres:5432/webqa
+    command: ["npm", "run", "db:migrate"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  web:
+    image: webqa-web
+    restart: unless-stopped
+    env_file: production.env
+    environment:
+      DATABASE_URL: postgres://webqa:${POSTGRES_PASSWORD}@postgres:5432/webqa
+      NEXT_PUBLIC_SITE_URL: ${SITE_URL:-https://webqa.co}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  postgres-data:

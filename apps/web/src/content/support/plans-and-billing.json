@@ -1,0 +1,14 @@
+{
+ "slug": "plans-and-billing",
+ "category": "billing-and-payments",
+ "title": "Plans and billing overview",
+ "excerpt": "How plans and billing work in Webqa.",
+ "tags": [
+  "Billing"
+ ],
+ "sample": true,
+ "status": "published",
+ "updated": "2026-11-14",
+ "html": "<p>[To be written by the Webqa team: the plans on offer, what each includes and how billing works. Prices and limits must be confirmed before this article goes live.]</p>",
+ "faqs": []
+}

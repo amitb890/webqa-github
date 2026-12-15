@@ -1,0 +1,56 @@
+/* Google search preview (snippet) on the analysis page, Meta Title row.
+   Copied from Google's desktop results page as it looks in Nov 2026
+   (Design/version-1/website/analysis/meta-title-google-snippet.png): favicon in a grey circle, site name,
+   breadcrumb address and the three-dot menu, the title in Google's link blue, two lines of description.
+   Google cuts a title at about 600 px and a description after two lines; both are done with CSS here.
+   If Google changes its design, change this file and the markup in src/pages/analysis-report/w/[id].astro. */
+
+/* Place in the row: the right-hand column beside the message (wide screens), under it on phones. */
+.rt-body.has-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+@media (min-width: 64rem) { .rt-body.has-side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; } }
+.rt-body.has-side > .rt-panels { grid-column: 1 / -1; }
+
+.gs { min-width: 0; align-self: start; }
+.gs[hidden] { display: none; }
+.gs-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.6rem; }
+.gs-label { color: var(--color-muted); font-size: 0.8125rem; }
+/* Small, quiet Hide / Show button. */
+.gs-toggle { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.45rem; border-radius: 0.4rem; color: var(--color-muted); font-size: 0.8125rem; cursor: pointer; transition: color 0.15s, background-color 0.15s; }
+.gs-toggle:hover { background: var(--color-page); color: var(--color-ink); }
+.gs-toggle svg { width: 0.95rem; height: 0.95rem; }
+.gs.is-hidden .gs-frame { display: none; }
+.gs.is-hidden .gs-head { justify-content: flex-end; }
+.gs.is-hidden .gs-label { display: none; }
+
+/* The Google page: drawn 720 px wide, scaled to the column by report-live.js (--gs-scale; the frame gets its height). */
+.gs-frame { position: relative; overflow: hidden; border: 1px solid #ecedef; border-radius: 0.75rem; background: #fff; }
+.gs-page { width: 720px; transform: scale(var(--gs-scale, 1)); transform-origin: 0 0; font-family: Arial, sans-serif; text-align: left; }
+
+/* Top bar: the Google logo and the search box with its microphone and Lens icons. */
+.gs-bar { display: flex; align-items: center; gap: 30px; padding: 20px 24px 18px; border-bottom: 1px solid #ebebeb; }
+.gs-logo { flex: none; font-family: "Product Sans", "Google Sans", Arial, sans-serif; font-size: 32px; line-height: 1; letter-spacing: -1px; }
+.gs-logo b { font-weight: 400; }
+.gs-logo b:nth-child(1), .gs-logo b:nth-child(4) { color: #4285f4; }
+.gs-logo b:nth-child(2), .gs-logo b:nth-child(6) { color: #ea4335; }
+.gs-logo b:nth-child(3) { color: #fbbc05; }
+.gs-logo b:nth-child(5) { color: #34a853; }
+.gs-box { display: flex; flex: 1; align-items: center; justify-content: flex-end; gap: 18px; height: 48px; padding: 0 20px; border: 1px solid #dfe1e5; border-radius: 24px; box-shadow: 0 1px 6px rgb(32 33 36 / 0.12); }
+.gs-box svg { width: 24px; height: 24px; }
+
+/* The result: Google's own fonts, colours and sizes. */
+.gs-result { padding: 20px 24px 22px; }
+.gs-site { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.gs-fav { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border: 1px solid #dadce0; border-radius: 50%; background: #f1f3f4; overflow: hidden; }
+.gs-fav img { width: 18px; height: 18px; object-fit: contain; }
+.gs-fav.is-missing img { display: none; }
+.gs-fav.is-missing::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, transparent 5px, #9aa0a6 5.5px, #9aa0a6 6.5px, transparent 7px); }
+.gs-site-text { display: flex; flex-direction: column; min-width: 0; }
+.gs-name { overflow: hidden; color: #202124; font-size: 14px; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.gs-url { display: flex; align-items: center; gap: 10px; min-width: 0; color: #4d5156; font-size: 12px; line-height: 18px; }
+.gs-url > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gs-dots { display: inline-flex; flex-direction: column; gap: 2px; padding: 0 4px; }
+.gs-dots i { width: 3px; height: 3px; border-radius: 50%; background: #5f6368; }
+.gs-title { display: block; max-width: 600px; overflow: hidden; padding-top: 5px; margin-bottom: 3px; color: #1a0dab; font-size: 20px; font-weight: 400; line-height: 26px; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.gs-title:hover { text-decoration: underline; }
+.gs-desc { display: -webkit-box; max-width: 652px; overflow: hidden; color: #4d5156; font-size: 14px; line-height: 22px; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; word-wrap: break-word; }
+.gs-desc.is-empty { color: #70757a; font-style: italic; }

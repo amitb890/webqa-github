@@ -1,0 +1,14 @@
+{
+ "slug": "download-invoices",
+ "category": "billing-and-payments",
+ "title": "Downloading your invoices",
+ "excerpt": "Where to find and download past invoices.",
+ "tags": [
+  "Billing"
+ ],
+ "sample": true,
+ "status": "published",
+ "updated": "2026-11-14",
+ "html": "<p>[To be written by the Webqa team: where invoices are kept and how to download them.]</p>",
+ "faqs": []
+}

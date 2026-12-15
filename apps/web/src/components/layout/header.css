@@ -1,0 +1,17 @@
+/* Site header: menus and links. Scoped under .site-header (they were scoped styles in Header.astro). */
+@reference "../../styles/global.css";
+
+.site-header .nav-link { @apply inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-[0.9375rem] font-medium text-ink no-underline transition-colors hover:bg-brand-50 hover:text-brand-600; }
+.site-header .nav-link.is-current { @apply text-brand-600; }
+.site-header .nav-caret { width: 0.4rem; height: 0.4rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.site-header .nav-menu { @apply invisible absolute left-0 top-full z-50 grid gap-1 rounded-2xl border border-line bg-white p-3 opacity-0 shadow-lift transition-opacity; }
+.site-header .group:hover .nav-menu, .site-header .group:focus-within .nav-menu { @apply visible opacity-100; }
+/* Feature icons match the tool icons: 1.5rem, dark grey (#373737, the colour inside the tool SVGs), no tile. */
+.site-header .feature-icon { display: grid; width: 1.5rem; height: 1.5rem; flex: none; place-items: center; color: #373737; }
+.site-header .feature-icon svg { width: 100%; height: 100%; }
+.site-header .feature-icon.is-sm { width: 1.9rem; height: 1.5rem; }
+.site-header .mobile-label { @apply mb-1 mt-5 text-xs font-medium uppercase tracking-wider text-muted; }
+.site-header .mobile-link { @apply block rounded-lg px-2 py-2.5 text-ink no-underline hover:bg-brand-50; }
+.site-header .mobile-link.has-icon { display: flex; align-items: center; gap: 1rem; }
+.site-header .tool-icon { width: 1.5rem; height: 1.5rem; flex: none; object-fit: contain; }
+.site-header .tool-icon.is-sm { width: 1.9rem; height: 1.5rem; }
