@@ -29,10 +29,10 @@ export const personas = [
 ] as const;
 
 export const problems = [
-  { id: 'qa', label: 'Website QA', text: 'Spot errors, broken HTML tags, and performance issues instantly.', href: '/features/webpage-audit', image: 'home/problem-img-qa.png' },
-  { id: 'tracker', label: 'Website Tracker', text: 'Monitor your site’s health and track changes over time.', href: '/features/website-tracker', image: 'home/problem-img-tracker.png' },
-  { id: 'audits', label: 'Customised Audits', text: 'Set your own rules and audit your site your way.', href: '/features/settings', image: 'home/problem-img-audits.png' },
-  { id: 'reports', label: 'Reports', text: 'Get clear pass/fail results with actionable insights.', href: '/features/reports', image: 'home/problem-img-reports.png' },
+  { id: 'qa', label: 'Website QA', text: 'Spot errors, broken HTML tags, and performance issues instantly.', href: '/features/webpage-audit', image: 'home/problem-qa.png' },
+  { id: 'tracker', label: 'Website Tracker', text: 'Monitor your site’s health and track changes over time.', href: '/features/website-tracker', image: 'home/problem-tracker.png' },
+  { id: 'audits', label: 'Customised Audits', text: 'Set your own rules and audit your site your way.', href: '/features/settings', image: 'home/problem-audits.png' },
+  { id: 'reports', label: 'Reports', text: 'Get clear pass/fail results with actionable insights.', href: '/features/reports', image: 'home/problem-reports.png' },
 ];
 
 export const steps = [
@@ -41,9 +41,11 @@ export const steps = [
   { title: 'Ensure highest quality and standards', text: 'Scan your website for issues, fix them and ensure the highest level of quality and standards.', image: 'home/step-3.png', tone: 'bg-green-ink' },
 ];
 
+// The four settings screenshots share one blue background (#3a7cec, built into the pictures); the page gives every
+// panel that same blue, so add new pictures with the same background.
 export const customise = [
-  { id: 'seo', label: 'SEO', title: 'SEO', image: 'home/group-seo.png', bg: 'bg-brand-500', text: 'Fine-tune your SEO by setting custom rules for titles, descriptions, and keywords. WebQA checks each page against your criteria to ensure your tags are optimized exactly how you want.' },
-  { id: 'performance', label: 'Performance', title: 'Performance', image: 'home/group-performance.png', bg: 'bg-teal-ink', text: 'Define speed benchmarks and loading thresholds that matter to your business. WebQA highlights bottlenecks and helps you keep your website fast and user-friendly.' },
-  { id: 'best', label: 'Best Practices', title: 'Best practices', image: 'home/group-best-practices.png', bg: 'bg-amber-ink', text: 'From clean HTML to mobile readiness, WebQA ensures your site follows modern web standards. Customize your checks to meet your own quality bar.' },
-  { id: 'security', label: 'Website Security', title: 'Website security', image: 'home/group-security.png', bg: 'bg-green-ink', text: 'Protect your website and users by auditing for vulnerabilities. WebQA lets you enforce specific security checks to reduce risks and keep your site safe.' },
+  { id: 'seo', label: 'SEO', title: 'SEO', image: 'home/group-seo.png', text: 'Fine-tune your SEO by setting custom rules for titles, descriptions, and keywords. WebQA checks each page against your criteria to ensure your tags are optimized exactly how you want.' },
+  { id: 'performance', label: 'Performance', title: 'Performance', image: 'home/group-performance.png', text: 'Define speed benchmarks and loading thresholds that matter to your business. WebQA highlights bottlenecks and helps you keep your website fast and user-friendly.' },
+  { id: 'best', label: 'Best Practices', title: 'Best practices', image: 'home/group-best-practices.png', text: 'From clean HTML to mobile readiness, WebQA ensures your site follows modern web standards. Customize your checks to meet your own quality bar.' },
+  { id: 'security', label: 'Website Security', title: 'Website security', image: 'home/group-security.png', text: 'Protect your website and users by auditing for vulnerabilities. WebQA lets you enforce specific security checks to reduce risks and keep your site safe.' },
 ];

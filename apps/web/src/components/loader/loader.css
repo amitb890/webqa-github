@@ -17,3 +17,68 @@
 
 @media (min-width: 48rem) { .loader { padding: 2.25rem 3rem 3.5rem; } }
 @media (prefers-reduced-motion: reduce) { .loader-bar span { transition: none; } }
+
+/* "Show details": the tests by category with their results (version 1's loader had this). */
+.loader-toggle { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 1.75rem; padding: 0.3rem 0.5rem; color: var(--color-body); font-size: 0.9375rem; cursor: pointer; }
+.loader-toggle:hover { color: var(--color-brand-600); }
+.loader-toggle svg { width: 1.05rem; height: 1.05rem; transition: rotate 0.15s; }
+.loader-toggle[aria-expanded="true"] svg { rotate: 180deg; }
+.loader-details { max-width: 48rem; margin: 1.25rem auto 0; padding: 1.5rem; border-radius: 1rem; background: var(--color-page); text-align: left; }
+.loader-details[hidden] { display: none; }
+.loader-details h2 { margin-bottom: 1rem; font-size: 1.125rem; font-weight: 500; letter-spacing: 0; }
+.loader-details h2 span { font-variant-numeric: tabular-nums; }
+.loader-group { overflow: hidden; border: 1px solid var(--color-line); border-radius: 0.75rem; background: #fff; }
+.loader-group + .loader-group { margin-top: 0.6rem; }
+.loader-group summary { display: flex; align-items: center; gap: 1rem; padding: 0.85rem 1.1rem; cursor: pointer; list-style: none; }
+.loader-group summary::-webkit-details-marker { display: none; }
+.loader-group summary:hover, .loader-group[open] summary { background: #eef1f6; }
+.loader-group-name { flex: 1; color: var(--color-ink); font-weight: 500; }
+.loader-count { font-size: 0.9375rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.loader-count.is-pass { color: var(--color-green-ink); }
+.loader-count.is-fail { color: var(--color-coral-ink); }
+.loader-chevron { width: 1.1rem; height: 1.1rem; flex: none; color: var(--color-body); transition: rotate 0.15s; }
+.loader-group[open] .loader-chevron { rotate: 180deg; }
+.loader-group table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.loader-group th { padding: 0.75rem 1.1rem 0.4rem; color: var(--color-ink); font-weight: 500; text-align: left; }
+.loader-group td { padding: 0.45rem 1.1rem; color: var(--color-body); }
+.loader-group tbody tr:last-child td { padding-bottom: 0.9rem; }
+.loader-group th:nth-child(2), .loader-group td:nth-child(2) { width: 9rem; }
+.loader-group th:nth-child(3), .loader-group td:nth-child(3) { width: 6.5rem; }
+.loader-group tr.is-waiting td { color: #aab3c2; }
+.loader-group tr.is-running td:first-child { color: var(--color-ink); }
+.loader-testing { color: var(--color-brand-600); animation: loader-pulse 1.2s ease-in-out infinite; }
+@keyframes loader-pulse { 50% { opacity: 0.45; } }
+.loader-result { display: inline-block; padding: 0.05rem 0.55rem; border: 1px solid var(--st); border-radius: 0.4rem; background: var(--st-soft); color: var(--st); font-size: 0.8125rem; }
+.loader-result.is-pass { --st: var(--color-green-ink); --st-soft: var(--color-green-soft); }
+.loader-result.is-warn { --st: var(--color-amber-ink); --st-soft: var(--color-amber-soft); }
+.loader-result.is-fail { --st: var(--color-coral-ink); --st-soft: var(--color-coral-soft); }
+@media (max-width: 40rem) {
+  .loader-details { padding: 1rem 0.75rem; }
+  .loader-group summary { flex-wrap: wrap; gap: 0.25rem 0.75rem; }
+  .loader-group-name { flex-basis: calc(100% - 2rem); }
+  .loader-group th:nth-child(2), .loader-group td:nth-child(2) { width: auto; }
+  .loader-group th, .loader-group td { padding-inline: 0.75rem; }
+}
+@media (prefers-reduced-motion: reduce) { .loader-testing { animation: none; } }
+
+/* Tool pages' loader (ToolLoader): the analysis loader plus version 1's Failed / Passed counters and a URL list. */
+.tool-loader { max-width: none; }
+.tool-loader .loader-details h3 { margin-bottom: 1rem; font-size: 1.125rem; font-weight: 500; letter-spacing: 0; }
+.tool-loader .loader-details h3 span { font-variant-numeric: tabular-nums; }
+.tool-loader-now { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-loader-counts { display: flex; justify-content: center; gap: 1.75rem; margin-top: 1.5rem; }
+.tool-loader-count { position: relative; display: grid; justify-items: center; gap: 0.4rem; width: 5.5rem; }
+.tool-loader-count svg { width: 4.5rem; height: 4.5rem; rotate: -90deg; }
+.tool-loader-count circle { fill: none; stroke-width: 5; }
+.tool-loader-count .tl-track { stroke: var(--ring-soft); }
+.tool-loader-count .tl-arc { stroke: var(--ring); stroke-linecap: round; transition: stroke-dasharray 0.4s ease-out; }
+.tool-loader-count strong { position: absolute; top: 2.25rem; translate: 0 -50%; color: var(--color-ink); font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tool-loader-count span { color: var(--color-body); font-size: 0.9375rem; }
+.tool-loader-count.is-fail { --ring: var(--color-coral-ink); --ring-soft: var(--color-coral-soft); }
+.tool-loader-count.is-pass { --ring: var(--color-green-ink); --ring-soft: var(--color-green-soft); }
+.tool-loader-count.is-untested { --ring: #8a94a6; --ring-soft: #eef1f6; }
+.loader-result.is-untested { --st: #5b6577; --st-soft: #eef1f6; }
+.tool-loader-list { max-height: 22rem; overflow-y: auto; }
+.tool-loader-list td:first-child { overflow-wrap: anywhere; }
+.tool-loader-list thead th { position: sticky; top: 0; background: #fff; }
+@media (prefers-reduced-motion: reduce) { .tool-loader-count .tl-arc { transition: none; } }

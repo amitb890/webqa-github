@@ -9,7 +9,7 @@
  ],
  "sample": true,
  "status": "published",
- "updated": "2026-11-14",
- "html": "<p>Every check compares a page with the rules in your test settings.</p><h2>Pass and fail</h2><ul><li><strong>Pass</strong>: the page meets the rule.</li><li><strong>Fail</strong>: the page breaks the rule; open it to see why.</li></ul><h2>Changing the rules</h2><p>You can change the rules for each check in your test settings, then re-run the check across the project.</p>",
+ "updated": "2026-12-15",
+ "html": "<p>Every check compares a page with the rules in your test settings.</p><h2>Pass and fail</h2><ul><li><strong>Pass</strong>: the page meets the rule.</li><li><strong>Fail</strong>: the page breaks the rule; open it to see why.</li></ul><h2>Saving the report</h2><p>Use the download buttons at the bottom of the report to save it as a PDF, an Excel file or a CSV file. <a href=\"/support/download-your-results\">What is in each file</a>.</p><h2>Changing the rules</h2><p>You can change the rules for each check in your test settings, then re-run the check across the project.</p>",
  "faqs": []
 }

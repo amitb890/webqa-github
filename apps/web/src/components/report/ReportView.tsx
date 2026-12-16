@@ -1,12 +1,12 @@
 'use client';
-// The analysis page: the result of one test (summary, health score, categories, rows, action items).
+// The analysis page: the result of one test (summary, health score, categories, rows, issues to fix).
 // The data is built on the server (lib/report.ts); this handles the view: animations, tabs, filters,
 // the sticky bar, tooltips, sharing and the "How to fix this" window.
 // Design: Design/version-1/website/analysis/analysis-1.png (and -2, -3: the same screen).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReportData, ReportRow } from '@/lib/report';
 import type { Status } from '@webqa/checks';
-import AuditForm from '@/components/forms/AuditForm';
+import FixServicesCta from './FixServicesCta';
 import LocalDate from '@/components/ui/LocalDate';
 import FixDialog from './FixDialog';
 import GoogleSnippet from './GoogleSnippet';
@@ -14,6 +14,7 @@ import HealthGauge from './HealthGauge';
 import ShareBox from './ShareBox';
 import { useAnimateOnce } from './useAnimateOnce';
 import { cut, pad2 } from '@/lib/format';
+import { downloadFile, exportUrl, type ExportFormat } from '@/lib/client/download';
 import '@/styles/report.css';
 
 const STATUS_LABEL: Record<Status, string> = { pass: 'Pass', warn: 'Warning', fail: 'Fail' };
@@ -28,21 +29,18 @@ const GROUP_ICON: Record<string, string> = {
   'best-practices': 'M9 12l2 2 4-4M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6z',
   security: 'M6 11V8a6 6 0 0 1 12 0v3M5 11h14v9H5zM12 15v2',
 };
-/** Small pictures for the "Chosen acceptance criteria" panel (24 x 24 line icons). */
-const CRIT_ICON: Record<string, string> = {
-  tag: 'M4 7V4h16v3M9 20h6M12 4v16',
-  max: 'M3 12h14M13 8l4 4-4 4M21 5v14',
-  min: 'M21 12H7M11 8l-4 4 4 4M3 5v14',
-  h1: 'M4 6v12M12 6v12M4 12h8M17 10l3-2v10',
-  case: 'M3 18l4-12 4 12M4.5 14h5M14 18v-5.5a2.5 2.5 0 0 1 5 0V18M14 15h5',
-  skip: 'M5 5l14 14M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18',
-  desc: 'M4 6h16M4 10h16M4 14h10M4 18h7',
-  same: 'M8 8h11v11H8zM5 16V5h11',
+/** Icons for one line of "Test results" (24 x 24). */
+const RESULT_ICON: Record<string, string> = {
+  pass: 'm5 12.5 4.5 4.5L19 7.5',
+  fail: 'M7 7l10 10M17 7 7 17',
+  warn: 'M12 7v6M12 17h.01',
+  skip: 'M7 12h10',
 };
+const RESULT_LABEL: Record<string, string> = { pass: 'Passed', fail: 'Failed', warn: 'Warning', skip: 'Not checked' };
 const DOWNLOADS = [
-  { type: 'PDF', label: 'Download PDF', color: '#e0403a' },
-  { type: 'XLSX', label: 'Download XLSX', color: '#3fa860' },
-  { type: 'CSV', label: 'Download CSV', color: '#3fa860' },
+  { type: 'PDF', format: 'pdf', label: 'Download PDF', color: '#e0403a' },
+  { type: 'XLSX', format: 'xlsx', label: 'Download XLSX', color: '#3fa860' },
+  { type: 'CSV', format: 'csv', label: 'Download CSV', color: '#3fa860' },
 ] as const;
 
 function StatusIcon({ status }: { status: Status }) {
@@ -79,6 +77,10 @@ function Row({ row, open, hidden, onToggle, onFix, pinned, onPin, pageUrl }: {
   pinned: string | null; onPin: (id: string | null) => void; pageUrl: string;
 }) {
   const p = row.presentation;
+  // "Hide details" above Test results / Acceptance criteria: per test, shown by default.
+  const [showDetails, setShowDetails] = useState(true);
+  const checked = p.lines.filter((l) => l.status !== 'not-checked').length;
+  const passed = p.lines.filter((l) => l.status === 'pass').length;
   return (
     <details className="rt" data-status={row.status} id={`test-${row.key}`} open={open} hidden={hidden}
       onToggle={(e) => { if (e.currentTarget.open !== open) onToggle(e.currentTarget.open); }}>
@@ -110,38 +112,52 @@ function Row({ row, open, hidden, onToggle, onFix, pinned, onPin, pageUrl }: {
         </div>
         {row.snippet && p.snippet && <GoogleSnippet {...p.snippet} pageUrl={pageUrl} />}
         {(p.lines.length > 0 || p.criteria.length > 0) && (
-          <div className="rt-panels">
-            <section className="rt-panel">
-              <h3>Test results</h3>
-              <ul className="rt-rules">
-                {p.lines.map((l, i) => (
-                  <li key={i} className={`is-${l.status === 'not-checked' ? 'skip' : l.status}`}>
-                    <span className="rt-dot" />
-                    <span className="rt-rule-text">{l.text}</span>
-                    <span className="sr-only">{l.status === 'not-checked' ? 'Not checked' : STATUS_LABEL[l.status]}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <section className="rt-panel is-criteria">
-              <h3 className="rt-crit-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9" /></svg>
-                Chosen acceptance criteria
-              </h3>
-              <ul className="rt-crit">
-                {p.criteria.map((c) => (
-                  <li key={c.name} className={`is-${c.icon}${c.off ? ' is-off' : ''}`}>
-                    <span className="rt-crit-icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={CRIT_ICON[c.icon] ?? CRIT_ICON.tag} /></svg>
-                    </span>
-                    <span className="rt-crit-text">
-                      <span className="rt-crit-name">{c.name}{c.note && <em>{c.note}</em>}</span>
-                      <span className="rt-crit-value">{c.value}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+          <div className="rt-details">
+            <button type="button" className="rt-details-toggle" aria-expanded={showDetails} aria-controls={`details-${row.key}`}
+              onClick={() => setShowDetails((v) => !v)}>
+              {showDetails ? 'Hide details' : 'Show details'}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <div className="rt-panels" id={`details-${row.key}`} hidden={!showDetails}>
+              {p.lines.length > 0 && (
+                <section className="rt-panel">
+                  <header className="rt-panel-head">
+                    <h3>Test results</h3>
+                    {checked > 0 && <span className="rt-panel-count">{passed} of {checked} passed</span>}
+                  </header>
+                  <ul className="rt-rules">
+                    {p.lines.map((l, i) => {
+                      const st = l.status === 'not-checked' ? 'skip' : l.status;
+                      return (
+                        <li key={i} className={`is-${st}`}>
+                          <span className="rt-result-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d={RESULT_ICON[st]} /></svg>
+                          </span>
+                          <span className="rt-rule-text">{l.text}</span>
+                          <span className="sr-only">{RESULT_LABEL[st]}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              )}
+              {p.criteria.length > 0 && (
+                <section className="rt-panel">
+                  <header className="rt-panel-head">
+                    <h3>Acceptance criteria</h3>
+                    <span className="rt-panel-count">The rules this test used</span>
+                  </header>
+                  <dl className="rt-crit">
+                    {p.criteria.map((c) => (
+                      <div key={c.name} className={c.off ? 'is-off' : undefined}>
+                        <dt>{c.name}{c.note && <span className="rt-crit-note">{c.note}</span>}</dt>
+                        <dd>{c.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )}
+            </div>
           </div>
         )}
       </div>
@@ -158,7 +174,20 @@ export default function ReportView({ data, shareUrl }: { data: ReportData; share
   const [expanded, setExpanded] = useState(false);
   const [pinned, setPinned] = useState<string | null>(null);
   const [fixKey, setFixKey] = useState<string | null>(null);
-  const [exportNote, setExportNote] = useState(false);
+  // Which download is being prepared (the PDF takes a moment), and what went wrong with the last one.
+  const [preparing, setPreparing] = useState<ExportFormat | null>(null);
+  const [exportNote, setExportNote] = useState<string | null>(null);
+  const download = async (format: ExportFormat) => {
+    setPreparing(format);
+    setExportNote(null);
+    try {
+      await downloadFile(exportUrl('tests', data.id, format), `webqa-report-${data.id}.${format}`);
+    } catch (e) {
+      setExportNote((e as Error).message);
+    } finally {
+      setPreparing(null);
+    }
+  };
   const [stuck, setStuck] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
@@ -227,7 +256,20 @@ export default function ReportView({ data, shareUrl }: { data: ReportData; share
     if ((view === 'failed' && row.status === 'pass') || (view === 'passed' && row.status !== 'pass')) setView('all');
     setTab(gi);
     setOpen((s) => new Set(s).add(key));
-    requestAnimationFrame(() => document.getElementById(`test-${key}`)?.scrollIntoView({ block: 'center' }));
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`test-${key}`);
+      if (!el) return;
+      // Put the test's heading just below the site header and the sticky bar (a tall open test would otherwise be
+      // centred with its heading hidden under them).
+      const header = document.querySelector('header')?.getBoundingClientRect().height ?? 0;
+      const top = el.getBoundingClientRect().top + window.scrollY - header - (bar.current?.offsetHeight ?? 0) - 16;
+      window.scrollTo({ top: Math.max(0, top) });
+      // Brief highlight so the eye finds the test it jumped to (styles: .is-jumped in report.css).
+      el.classList.remove('is-jumped');
+      void el.offsetWidth;
+      el.classList.add('is-jumped');
+      window.setTimeout(() => el.classList.remove('is-jumped'), 1800);
+    });
   }
   const hiddenRow = (r: ReportRow) => (view === 'failed' && r.status === 'pass') || (view === 'passed' && r.status !== 'pass');
   const fixRow = fixKey ? allRows.find((r) => r.key === fixKey) : undefined;
@@ -244,6 +286,7 @@ export default function ReportView({ data, shareUrl }: { data: ReportData; share
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
             </a>
           </h1>
+          {data.redirectedFrom && <p className="rp-redirected">Redirected from <span>{data.redirectedFrom}</span></p>}
 
           <div className="rp-result" ref={resultRef}>
             <p className="rp-result-labels"><span>Passed</span><span>Failed</span></p>
@@ -265,7 +308,11 @@ export default function ReportView({ data, shareUrl }: { data: ReportData; share
               <h2>Download</h2>
               <div className="rp-download-list">
                 {DOWNLOADS.map((d) => (
-                  <button key={d.type} type="button" data-tip={d.label} aria-label={d.label} onClick={() => setExportNote(true)}>
+                  <button
+                    key={d.type} type="button" disabled={preparing !== null} aria-busy={preparing === d.format}
+                    data-tip={preparing === d.format ? `Preparing ${d.type}...` : d.label} aria-label={d.label}
+                    onClick={() => download(d.format)}
+                  >
                     <svg viewBox="0 0 32 36" aria-hidden="true">
                       <path d="M5 1h15l8 8v24a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z" fill={d.type === 'PDF' ? d.color : '#e9eef0'} />
                       <path d="M20 1l8 8h-6a2 2 0 0 1-2-2z" fill="#000" opacity="0.18" />
@@ -277,8 +324,8 @@ export default function ReportView({ data, shareUrl }: { data: ReportData; share
                   </button>
                 ))}
               </div>
-              {/* TODO: PDF / XLSX / CSV exports of a report. */}
-              <p className="rp-export-note" role="status" hidden={!exportNote}>Downloads are not connected yet.</p>
+              {/* The files are built on the server from the same report (api/tests/:id/export, packages/exports). */}
+              <p className="rp-export-note" role="status" hidden={!preparing && !exportNote}>{preparing ? `Preparing your ${preparing.toUpperCase()}...` : exportNote}</p>
             </div>
             <ShareBox url={shareUrl} />
           </div>
@@ -334,7 +381,7 @@ export default function ReportView({ data, shareUrl }: { data: ReportData; share
           <div key={g.id} ref={(el) => { panelRefs.current[gi] = el; }} className="card rp-panel" role="tabpanel" id={`panel-${g.id}`} aria-labelledby={`tab-${g.id}`} hidden={gi !== tab}>
             <h2 className="rp-panel-title">{g.label}</h2>
             {g.rows.map((r) => (
-              <Row key={r.key} row={r} open={open.has(r.key)} hidden={hiddenRow(r)} pageUrl={data.finalUrl}
+              <Row key={r.key} row={r} open={open.has(r.key)} hidden={hiddenRow(r)} pageUrl={data.url}
                 onToggle={(o) => setOpen((s) => { const n = new Set(s); if (o) n.add(r.key); else n.delete(r.key); return n; })}
                 onFix={() => setFixKey(r.key)} pinned={pinned} onPin={setPinned} />
             ))}
@@ -343,36 +390,38 @@ export default function ReportView({ data, shareUrl }: { data: ReportData; share
         );
       })}
 
-      {/* Action items: open when the page loads; the heading closes and opens it. */}
-      <details className="card rp-actions" open>
+      {/* Issues to fix (the action items): only when something needs fixing (none when every test passed). Open when
+          the page loads; the heading closes and opens it. "Details" scrolls to the test the item belongs to. */}
+      {actions.length > 0 && <details className="card rp-actions" open>
         <summary>
-          <h2>Action Items</h2>
+          <h2>Issues to fix</h2>
           <span className="rp-actions-count">{actions.length}</span>
+          <span className="rp-actions-sub">Start at the top: fixing these raises your health score.</span>
           <span className="rp-actions-toggle" aria-hidden="true" />
           <svg className="rt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </summary>
         <ol>
           {actions.map((a, i) => (
-            <li key={a.key}>
+            <li key={a.key} className={`rp-action is-${a.status}`}>
               <span className="rp-action-n">{i + 1}</span>
               <span className="rp-action-text">
-                <a href={`#test-${a.key}`} onClick={(e) => { e.preventDefault(); jump(a.key); }}>{a.label}</a>
+                <span className="rp-action-title">{a.label}</span>
                 <ul className="rp-action-list">{a.items.map((x, j) => <li key={j}>{x}</li>)}</ul>
               </span>
-              <span className={`rt-badge is-${a.status}`}>{STATUS_LABEL[a.status]}</span>
+              <span className="rp-action-side">
+                <span className={`rt-badge is-${a.status}`}>{STATUS_LABEL[a.status]}</span>
+                <a className="rp-action-details" href={`#test-${a.key}`} onClick={(e) => { e.preventDefault(); jump(a.key); }}>
+                  Details<span className="sr-only">: {a.label}</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                </a>
+              </span>
             </li>
           ))}
         </ol>
-        <p className="rp-actions-none" hidden={actions.length > 0}>Nothing to fix: every test on this page passed.</p>
-      </details>
+      </details>}
 
-      <div className="card rp-again">
-        <div className="rp-again-copy">
-          <h2>Run another test</h2>
-          <p>Test another page, or test this one again after you have fixed the action items.</p>
-        </div>
-        <AuditForm inputId="again-url" source="report" className="rp-again-form" />
-      </div>
+      {/* Only when something needs fixing: "We can fix these issues for you" (links to /services). */}
+      {actions.length > 0 && <FixServicesCta issues={actions.map((a) => ({ key: a.key, label: a.label, status: a.status }))} />}
 
       {fixRow?.fix && <FixDialog doc={fixRow.fix} onClose={closeFix} />}
     </div>

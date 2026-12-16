@@ -18,6 +18,7 @@ export const metadata = pageMetadata({
   path: '/test-archive',
   title: 'Previous Tests | Webqa',
   description: 'A list of the tests run on Webqa, with the URL tested, the date and a link to each report.',
+  noindex: true, // admins only for now (Amit, 2026-12-16)
 });
 
 const ANALYSIS = 'Website Analysis';

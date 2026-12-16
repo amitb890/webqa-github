@@ -3,7 +3,8 @@
 // Ported from the Astro site (scripts/meta-description-fix.js). Pure functions: server and browser.
 import type { MetaDescriptionResult, MetaDescriptionRules } from './meta-description.ts';
 import type { SiteInfo } from '../shared/site-info.ts';
-import { inWords, len, type Criterion, type FixDoc, type FixNode, type Presentation } from '../shared/advice-types.ts';
+import { FIX_VIDEO } from '../shared/fix-help.ts';
+import { inWords, len, type Criterion, type ExportData, type ExportField, type FixDoc, type FixNode, type Presentation } from '../shared/advice-types.ts';
 
 export type MetaDescriptionOutput = MetaDescriptionResult & SiteInfo;
 
@@ -94,51 +95,90 @@ export function present(t: MetaDescriptionOutput, rules: MetaDescriptionRules): 
 }
 
 const block = (heading: string, ...children: FixNode[]): FixNode => ({ t: 'section', heading, children });
-const quote = (text: string): FixNode => ({ t: 'quote', cls: 'cm-example', text });
 
 export function howToFix(t: MetaDescriptionOutput, rules: MetaDescriptionRules): FixDoc {
   const heading = 'How to fix: Meta Description';
-  const nodes: FixNode[] = [];
-  const max = rules?.maxLength?.value, min = rules?.minLength?.value;
+  const max = rules?.maxLength?.on ? rules.maxLength.value : undefined;
+  const min = rules?.minLength?.on ? rules.minLength.value : undefined;
   const fails = (t.rules || []).filter((r) => r.status === 'fail');
   const start = fromPage(t, rules);
 
   if (!t.description) {
-    nodes.push({ t: 'p', cls: 'cm-intro', text: t.description === null
-      ? 'The page has no meta description. Search engines often show it under the title in their results; without one, they pick text from the page themselves.'
-      : 'The page has a meta description tag, but there is nothing in it.' });
-    nodes.push(block('Add this to the page', { t: 'code', text: `<head>\n  <meta name="description" content="${start || 'One or two sentences about what the page offers.'}">\n</head>` }));
-    if (start) nodes.push({ t: 'p', cls: 'cm-help', text: 'The example uses the first paragraph of your page. Check that it reads well as a summary before you use it.' });
-    return { heading, nodes };
+    return {
+      heading, video: FIX_VIDEO,
+      lead: t.description === null ? 'This page has no meta description.' : 'This page has a meta description tag, but it is empty.',
+      nodes: [
+        { t: 'p', text: 'The meta description is the short text under the title in search results. Without one, search engines pick some text from the page themselves, which may not be what you want people to read.' },
+        { t: 'steps', items: [
+          { heading: 'Add a meta description to the page', children: [
+            { t: 'p', text: start ? 'Put it inside the page\'s <head>. This example starts from the first paragraph of your page; check that it reads well as a summary.' : 'Put it inside the page\'s <head>, with one or two sentences about what the page offers.' },
+            { t: 'copy', code: true, text: `<meta name="description" content="${(start || 'One or two sentences about what the page offers.').replace(/"/g, '&quot;')}">` },
+          ] },
+          { heading: 'Write it for people', children: [
+            { t: 'list', items: [
+              `${max ? `Up to ${max} characters` : 'About 120 to 160 characters'}, so it is not cut off.`,
+              'Say what the page offers and why it is worth a click.',
+              'A different description for every page.',
+            ] },
+          ] },
+        ] },
+      ],
+    };
   }
 
-  nodes.push({ t: 'p', cls: 'cm-intro', text: fails.length
-    ? `The meta description did not pass ${fails.length === 1 ? 'one rule' : `${inWords(fails.length)} rules`}. Here is how to fix ${fails.length === 1 ? 'it' : 'each one'}.`
-    : 'The meta description passed your rules, but there is something to check.' });
-  if (fails.length || t.warnings?.length) {
-    nodes.push({ t: 'list', failed: true, items: [...fails.map((r) => r.text), ...(t.warnings || []).map((w) => w.message)] });
-  }
-  nodes.push(block(`Your meta description now (${t.length} characters)`, { t: 'p', cls: 'cm-title', text: t.description }));
+  const nodes: FixNode[] = [];
+  nodes.push(block('What we checked', { t: 'checklist', items: [
+    ...(t.rules || []).map((r) => ({ text: r.text, status: r.status })),
+    ...(t.warnings || []).map((w) => ({ text: w.message, status: 'warn' as const })),
+  ] }));
+  nodes.push({ t: 'current', label: 'Your meta description now', text: t.description, length: t.length, max, min });
 
+  const steps: { heading: string; children: FixNode[] }[] = [];
   if (failed(t, 'max-length') && max !== undefined) {
-    nodes.push(block(`Too long: ${t.length} characters, the maximum is ${max}`,
-      { t: 'p', text: 'Search engines cut long descriptions in their results, so the end may not be seen.' },
+    steps.push({ heading: `Shorten it to ${max} characters or fewer (${t.length - max} too many)`, children: [
+      { t: 'p', text: 'Search engines cut long descriptions, so the end may not be seen. The marked part above is what goes past the limit.' },
       { t: 'list', items: ['Say the most important thing in the first sentence.', 'Remove repeated words and filler.', 'One or two short sentences are enough.'] },
       { t: 'p', cls: 'cm-help', text: 'For example (cut at a whole sentence or word):' },
-      quote(fitDescription(t.description, max))));
+      { t: 'copy', text: fitDescription(t.description, max) },
+    ] });
   }
   if (failed(t, 'min-length') && min !== undefined) {
-    nodes.push(block(`Too short: ${t.length} characters, the minimum is ${min}`,
+    steps.push({ heading: `Make it at least ${min} characters (${min - t.length} more)`, children: [
       { t: 'p', text: 'A very short description does not tell searchers enough. Say what the page offers and why it is worth a click.' },
-      ...(start && len(start) >= min ? [{ t: 'p', cls: 'cm-help', text: 'A starting point from your page:' } as FixNode, quote(start)] : [])));
+      ...(start && len(start) >= min ? [{ t: 'p', cls: 'cm-help', text: 'A starting point from your page:' } as FixNode, { t: 'copy', text: start } as FixNode] : []),
+    ] });
   }
   if (failed(t, 'not-title')) {
-    nodes.push(block('Same as the meta title',
-      { t: 'p', text: 'Search engines show the title and the description together, so a description that repeats the title adds nothing. Use it to say what the page offers.' },
-      ...(start ? [{ t: 'p', cls: 'cm-help', text: 'A starting point from your page:' } as FixNode, quote(start)] : [])));
+    steps.push({ heading: 'Make it different from the meta title', children: [
+      { t: 'p', text: 'Search results show the title and the description together, so a description that repeats the title adds nothing. Use it to say what the page offers.' },
+      ...(start ? [{ t: 'p', cls: 'cm-help', text: 'A starting point from your page:' } as FixNode, { t: 'copy', text: start } as FixNode] : []),
+    ] });
   }
-  for (const w of t.warnings || []) nodes.push(block('Also check', { t: 'p', text: w.message }));
-  return { heading, nodes };
+  for (const w of t.warnings || []) steps.push({ heading: 'Also check', children: [{ t: 'p', text: w.message }] });
+  if (steps.length) nodes.push({ t: 'section', heading: steps.length === 1 ? 'How to fix it' : 'How to fix it, step by step', children: [{ t: 'steps', items: steps }] });
+  return {
+    heading, video: FIX_VIDEO, nodes,
+    lead: fails.length
+      ? `Your meta description did not pass ${fails.length === 1 ? 'one rule' : `${inWords(fails.length)} rules`}. ${fails.length === 1 ? 'Here is how to fix it.' : 'Here is how to fix each one.'}`
+      : 'Your meta description passed your rules, but there is something to check.',
+  };
+}
+
+/**
+ * What the downloads (PDF, Excel, CSV) show for this result, as labelled columns. Only the rules the visitor ticked get
+ * a column, like the tool page's table. The labels and their order never depend on the result.
+ */
+export function exportData(t: MetaDescriptionOutput, rules: MetaDescriptionRules): ExportData {
+  const fields: ExportField[] = [{ label: 'Content', value: t.description ?? '' }];
+  if (rules?.maxLength?.on || rules?.minLength?.on) {
+    fields.push({ label: 'Length', value: t.description ? t.length : null, status: failed(t, 'max-length') || failed(t, 'min-length') ? 'fail' : undefined });
+  }
+  if (rules?.notEqualTitle) {
+    const rule = t.rules.find((x) => x.id === 'not-title');
+    const same = rule && rule.status !== 'not-checked' ? (rule.status === 'fail' ? 'Yes' : 'No') : null;
+    fields.push({ label: 'Same as meta title', value: same, status: same === 'Yes' ? 'fail' : undefined });
+  }
+  return { fields };
 }
 
 export function tableRow(t: MetaDescriptionOutput) {

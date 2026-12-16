@@ -1,23 +1,23 @@
 /* "See details" window for the Meta Title casing rule (src/scripts/casing-modal.js). */
-.cm { position: fixed; inset: 0; margin: auto; width: calc(100% - 2rem); max-width: 40rem; max-height: calc(100dvh - 2rem); padding: 0; border: 0; border-radius: 1rem; background: #fff; color: var(--color-body); box-shadow: 0 30px 80px rgb(15 20 30 / 0.35); }
+.cm { position: fixed; inset: 0; margin: auto; width: calc(100% - 2rem); max-width: 46rem; max-height: calc(100dvh - 2rem); padding: 0; border: 0; border-radius: 1rem; background: #fff; color: var(--color-body); box-shadow: 0 30px 80px rgb(15 20 30 / 0.35); }
 .cm[open] { display: flex; flex-direction: column; animation: pop-rise 0.2s ease-out; }
 .cm::backdrop { background: rgb(15 20 30 / 0.55); }
 html:has(.cm[open]) { overflow: hidden; }
-.cm-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; background: linear-gradient(100deg, var(--color-brand-600), var(--color-brand-500)); color: #fff; }
-.cm-head h2 { color: #fff; }
-.cm-head h2 { font-size: 1.15rem; }
+.cm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.15rem 1.5rem 1rem; border-bottom: 1px solid var(--color-line); background: #fff; }
+.cm-head h2 { color: var(--color-ink); font-size: 1.25rem; letter-spacing: -0.01em; }
+.cm-lead { margin-top: 0.25rem; color: var(--color-body); font-size: 0.9375rem; }
 .cm-close { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 0.5rem; color: var(--color-muted); cursor: pointer; }
-.cm-close { color: rgb(255 255 255 / 0.8); }
-.cm-close:hover { background: rgb(255 255 255 / 0.15); color: #fff; }
+.cm-close { flex: none; margin: -0.25rem -0.5rem 0 0; }
+.cm-close:hover { background: var(--color-page); color: var(--color-ink); }
 .cm-close svg { width: 1.25rem; height: 1.25rem; }
-.cm-body { overflow-y: auto; padding: 1.1rem 1.25rem 1.4rem; font-size: 0.9375rem; line-height: 1.55; }
+.cm-body { overflow-y: auto; padding: 0.4rem 1.5rem 1.5rem; font-size: 0.9375rem; line-height: 1.55; }
 .cm-summary { display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 1rem; padding: 0.8rem 1rem; border-radius: 0.75rem; background: var(--color-page); }
 .cm-summary dt { color: var(--color-muted); }
 .cm-summary dd { color: var(--color-ink); }
 .cm-pass { color: var(--color-green-ink); }
 .cm-fail { color: var(--color-coral-ink); }
-.cm-section { margin-top: 1.25rem; }
-.cm-section h3 { margin-bottom: 0.3rem; font-size: 1rem; }
+.cm-section { margin-top: 1.4rem; }
+.cm-section h3 { margin-bottom: 0.5rem; color: var(--color-ink); font-size: 1rem; }
 .cm-help { color: var(--color-muted); font-size: 0.875rem; }
 .cm-ok { color: var(--color-green-ink); }
 .cm-title { margin-top: 0.6rem; padding: 0.7rem 0.9rem; border: 1px solid var(--color-line); border-radius: 0.6rem; color: var(--color-ink); line-height: 1.7; }
@@ -39,7 +39,8 @@ html:has(.cm[open]) { overflow: hidden; }
 
 /* "How to fix this" window (meta-title-fix.js). */
 .cm-intro { color: var(--color-ink); }
-.cm-suggest { padding: 0.9rem 1rem; border-radius: 0.75rem; background: var(--color-green-soft); }
+.cm-suggest { padding: 1rem 1.1rem; border: 1px solid #bfe6cf; border-radius: 0.85rem; background: var(--color-green-soft); }
+.cm-suggest h3 { color: var(--color-green-ink); }
 .cm-suggest-text q, .cm-example q { color: var(--color-ink); font-weight: 500; }
 .cm-example { margin-top: 0.25rem; padding: 0.55rem 0.8rem; border-left: 0; border-radius: 0.5rem; background: var(--color-page); }
 .cm-list { margin: 0.4rem 0; padding-left: 1.2rem; list-style: disc; }
@@ -47,3 +48,78 @@ html:has(.cm[open]) { overflow: hidden; }
 .cm-failed { color: var(--color-coral-ink); }
 .cm-failed li { padding: 0.1rem 0; }
 .cm-failed li::marker { color: var(--color-coral-ink); }
+
+/* ---- "How to fix this" window, 2026-12-16: checklist, current text + length meter, copy boxes, numbered steps,
+   "Where to change it", video, footer. ---- */
+.cm-checklist { display: grid; gap: 0.35rem; }
+.cm-checklist li { display: flex; align-items: flex-start; gap: 0.6rem; color: var(--color-body); }
+.cm-checklist .is-pass { --st: var(--color-green-ink); --st-soft: var(--color-green-soft); }
+.cm-checklist .is-fail { --st: var(--color-coral-ink); --st-soft: var(--color-coral-soft); color: var(--color-ink); }
+.cm-checklist .is-warn { --st: var(--color-amber-ink); --st-soft: var(--color-amber-soft); color: var(--color-ink); }
+.cm-checklist .is-skip { --st: var(--color-muted); --st-soft: var(--color-page); color: var(--color-muted); }
+.cm-check-icon { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; flex: none; margin-top: 0.1rem; border-radius: 50%; background: var(--st-soft); color: var(--st); }
+.cm-check-icon svg { width: 0.75rem; height: 0.75rem; }
+
+.cm-current { padding: 0.75rem 0.95rem; border: 1px solid var(--color-line); border-radius: 0.65rem; color: var(--color-ink); line-height: 1.6; overflow-wrap: anywhere; }
+.cm-current mark { padding: 0.05rem 0.1rem; border-radius: 0.2rem; background: var(--color-coral-soft); color: var(--color-coral-ink); text-decoration: line-through; text-decoration-color: rgb(194 71 60 / 0.5); }
+.cm-meter { margin-top: 0.6rem; }
+.cm-meter-bar { position: relative; height: 0.4rem; border-radius: 99px; background: var(--color-page); }
+.cm-meter-fill { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--color-green-ink); }
+.cm-meter.is-bad .cm-meter-fill { background: var(--color-coral-ink); }
+.cm-meter-mark { position: absolute; top: -0.2rem; bottom: -0.2rem; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--color-ink); opacity: 0.45; }
+.cm-meter-text { margin-top: 0.35rem; color: var(--color-muted); font-size: 0.8125rem; }
+.cm-meter-text b { color: var(--color-ink); font-weight: 500; }
+.cm-meter.is-bad .cm-meter-text b { color: var(--color-coral-ink); }
+
+.cm-copy { margin-top: 0.4rem; }
+.cm-copy-box { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.7rem 0.75rem 0.7rem 0.95rem; border: 1px solid var(--color-line); border-radius: 0.65rem; background: #fff; }
+.cm-copy-box > p { flex: 1; min-width: 0; color: var(--color-ink); font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
+.cm-copy.is-code .cm-copy-box { border-color: transparent; background: #1b2230; }
+.cm-copy-box pre { flex: 1; min-width: 0; color: #e6edf7; font-size: 0.85rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cm-copy-btn { display: inline-flex; flex: none; align-items: center; gap: 0.3rem; padding: 0.25rem 0.6rem; border: 1px solid var(--color-line); border-radius: 0.45rem; background: #fff; color: var(--color-body); font-size: 0.8125rem; font-weight: 500; cursor: pointer; }
+.cm-copy-btn:hover { border-color: var(--color-brand-500); color: var(--color-brand-600); }
+.cm-copy-btn svg { width: 0.9rem; height: 0.9rem; }
+.cm-copy.is-code .cm-copy-btn { border-color: rgb(255 255 255 / 0.2); background: transparent; color: #cbd5e4; }
+.cm-copy.is-code .cm-copy-btn:hover { border-color: #fff; color: #fff; }
+.cm-copy .cm-help { margin-top: 0.35rem; }
+.cm-suggest .cm-copy-box { border-color: #bfe6cf; }
+
+.cm-steps { display: grid; gap: 0.75rem; }
+.cm-steps > li { display: flex; gap: 0.8rem; padding: 0.95rem 1rem; border: 1px solid var(--color-line); border-radius: 0.85rem; }
+.cm-step-n { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; flex: none; border-radius: 50%; background: var(--color-brand-50); color: var(--color-brand-700); font-size: 0.8125rem; font-weight: 500; }
+.cm-step-body { flex: 1; min-width: 0; }
+.cm-step-body h4 { margin: 0.1rem 0 0.35rem; color: var(--color-ink); font-size: 0.9375rem; font-weight: 500; }
+.cm-step-body > p + p, .cm-step-body > .cm-list + p { margin-top: 0.4rem; }
+.cm-step-body .cm-section { margin-top: 0.9rem; }
+
+.cm-video-frame { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 0.85rem; background: #0d1320; }
+.cm-video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* "Read the steps / Watch the video" switch under the heading. */
+.cm-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; margin: 0 1.5rem; padding: 0.3rem; border-radius: 0.8rem; background: var(--color-page); }
+.cm-mode button { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.6rem; padding: 0.4rem 0.75rem; border-radius: 0.6rem; color: var(--color-body); font-size: 0.9375rem; font-weight: 500; cursor: pointer; transition: background-color 0.15s, color 0.15s, box-shadow 0.15s; }
+.cm-mode button:hover { color: var(--color-ink); }
+.cm-mode button[aria-selected="true"] { background: #fff; color: var(--color-brand-600); box-shadow: 0 1px 3px rgb(27 34 48 / 0.12); }
+.cm-mode svg { width: 1.15rem; height: 1.15rem; flex: none; }
+.cm-mode small { padding: 0 0.45rem; border-radius: 99px; background: var(--color-brand-50); color: var(--color-brand-700); font-size: 0.75rem; font-weight: 500; }
+.cm-mode button:not([aria-selected="true"]) small { background: #e7ebf2; color: var(--color-body); }
+.cm-head + .cm-mode { margin-top: 0.9rem; }
+.cm-head:has(+ .cm-mode) { border-bottom: 0; padding-bottom: 0; }
+.cm-mode + .cm-body { margin-top: 0.4rem; border-top: 1px solid var(--color-line); }
+.cm-watch { padding-top: 1.2rem; }
+.cm-watch .cm-help { margin-top: 0.6rem; }
+.cm-watch-hint { display: inline-flex; align-items: center; gap: 0.45rem; margin-top: 1.25rem; padding: 0.55rem 0.9rem; border: 1px dashed var(--color-brand-100); border-radius: 0.65rem; background: var(--color-brand-50); color: var(--color-brand-700); font-size: 0.9rem; font-weight: 500; cursor: pointer; }
+.cm-watch-hint:hover { border-style: solid; border-color: var(--color-brand-500); }
+.cm-watch-hint svg { width: 1.1rem; height: 1.1rem; }
+.cm-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.8rem 1.5rem; border-top: 1px solid var(--color-line); background: var(--color-page); }
+.cm-foot p { color: var(--color-body); font-size: 0.875rem; }
+.cm-foot .btn { min-height: 2.5rem; padding: 0.45rem 1.4rem; }
+@media (max-width: 40rem) {
+  .cm-head, .cm-foot { padding-inline: 1.1rem; }
+  .cm-mode { margin-inline: 1.1rem; }
+  .cm-mode button { font-size: 0.875rem; gap: 0.35rem; }
+  .cm-mode small, .cm-mode .cm-the { display: none; }
+  .cm-body { padding-inline: 1.1rem; }
+  .cm-steps > li { padding: 0.85rem; gap: 0.65rem; }
+  .cm-foot p { display: none; }
+  .cm-foot .btn { width: 100%; }
+}

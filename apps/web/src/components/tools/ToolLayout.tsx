@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 import { checkNameFor, testByKey, toolBySlug, toolGroupOf, toolGroups } from '@webqa/config';
 import ToolsCta from '@/components/tools/ToolsCta';
 import ToolMenu from './ToolMenu';
-import ToolForm, { RESULTS_ID } from './ToolForm';
+import ToolForm, { LOADER_ID, RESULTS_HEAD_ID, RESULTS_ID } from './ToolForm';
 import ArticleEnhancer from './ArticleEnhancer';
 import '@/styles/tool.css';
 
@@ -42,6 +42,8 @@ export default function ToolLayout({ slug, sections, faqs = [], faqTitle = 'FAQs
             <ToolForm criteria={criteria} check={check} />
           </div>
         </div>
+        {check && <div className="tool-loader-box" id={LOADER_ID} />}
+        {check && <div className="tool-results-box" id={RESULTS_HEAD_ID} />}
         {check && <div className="tool-results mt-6" id={RESULTS_ID} hidden />}
       </section>
 

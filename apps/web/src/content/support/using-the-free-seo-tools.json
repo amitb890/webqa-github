@@ -8,7 +8,7 @@
  ],
  "sample": true,
  "status": "published",
- "updated": "2026-11-14",
- "html": "<p>The free tools check one thing, such as meta titles or images, on the pages you choose.</p><ol><li>Open <a href=\"/tools\">Tools</a> and pick a tool.</li><li>Paste up to 100 URLs, one per line.</li><li>Click <strong>Test now</strong> and wait for the results table.</li></ol>",
+ "updated": "2026-12-15",
+ "html": "<p>The free tools check one thing, such as meta titles or images, on the pages you choose.</p><ol><li>Open <a href=\"/tools\">Tools</a> and pick a tool.</li><li>Paste up to 100 URLs, one per line.</li><li>Click <strong>Test now</strong> and wait for the results table.</li><li>Download the results as a PDF, an Excel file or a CSV file with the buttons above the table.</li></ol><p>Every result is saved under <a href=\"/test-archive\">Previous Tests</a>, so you can open it and download it again later. See <a href=\"/support/download-your-results\">Download your results as PDF, Excel or CSV</a> for what is in each file.</p>",
  "faqs": []
 }

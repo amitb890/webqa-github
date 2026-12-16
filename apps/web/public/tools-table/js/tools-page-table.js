@@ -3,9 +3,14 @@
 // Each tool page describes its own columns once (see assets/js/meta-title.js for an example), marks
 // which ones the user can switch on/off before the test (`optional: true`), and then creates a table
 // with the columns the user chose. The core decides which columns are shown and handles search,
-// sorting, paging, column resizing, the sticky header and CSV/XLSX export.
+// sorting, paging, column resizing, the sticky header and the CSV / XLSX / PDF downloads.
 //
-// Needs tools-page-table.css, and the SheetJS (XLSX) library loaded first for the XLSX download.
+// Needs tools-page-table.css, and the SheetJS (XLSX) library loaded first for the table-only XLSX download (see "Downloads").
+//
+// Downloads: pass `downloads: { pdf, xlsx, csv }` (the addresses of the files the server builds, see
+// apps/web/src/app/api/tool-runs/[id]/export and packages/exports) and the buttons fetch those complete files: every URL,
+// every finding, the action items, in the same layout as the analysis report. Without `downloads` the table can only
+// export what it shows (CSV and XLSX of the shown columns and rows, no PDF); this is also what the URL discovery table uses.
 //
 //   ToolsTable.create(container, {
 //     columns: META_TITLE_COLUMNS,          // column definitions for this tool (see "Column definitions")
@@ -168,6 +173,7 @@
     const columns = resolveColumns(options.columns, options.visible);
     const iconBase = options.iconBase || DEFAULT_ICON_BASE;
     const fileName = options.fileName || 'tools-page-table';
+    const downloads = options.downloads || null; // { pdf, xlsx, csv }: addresses of server-built files
     const pageSizes = options.pageSizes || DEFAULT_PAGE_SIZES;
     const icon = name => `${iconBase}${name}`;
 
@@ -236,6 +242,10 @@
           <button class="file-btn download-xlsx" type="button" aria-label="Download XLSX" data-tooltip="Download XLSX">
             <img src="${icon('file-xlsx.svg')}" alt="">
           </button>
+          ${downloads && downloads.pdf ? `<button class="file-btn download-pdf" type="button" aria-label="Download PDF" data-tooltip="Download PDF">
+            <img src="${icon('file-pdf.svg')}" alt="">
+          </button>` : ''}
+          <span class="download-note" role="status" hidden></span>
         </div>
         <div class="search">
           <img src="${icon('search.svg')}" alt="">
@@ -381,6 +391,7 @@
     nextBtn.addEventListener('click', () => { state.page++; render(); });
 
     // ---- Column widths and resizing ----
+    let dragging = false;   // a column edge is being dragged
     const colWidth = i => parseFloat(cols[i].style.width);
     const setColWidth = (i, w) => { cols[i].style.width = w + 'px'; };
     const totalWidth = () => cols.reduce((sum, _, i) => sum + colWidth(i), 0);
@@ -403,10 +414,16 @@
       syncTableWidth();
     }
 
-    // Grow or shrink the grow column so the table fills its container, without going below its minimum
-    function fitToContainer() {
-      const share = (tableWrap.clientWidth - totalWidth()) / growCols.length;
+    // The container got wider or narrower (window resized, sidebar opened or closed): give the change to the grow
+    // columns, never below their minimum. Called only when the container's WIDTH changes (see initColumns): a column
+    // the visitor widened makes rows shorter, and that height change must not undo their resize.
+    function fitToContainer(widthChange) {
+      if (!widthChange) return;
+      const share = widthChange / growCols.length;
       growCols.forEach(i => setColWidth(i, Math.max(minGrow(i), colWidth(i) + share)));
+      // Never leave blank space on the right
+      const spare = tableWrap.clientWidth - totalWidth();
+      if (spare > 0) setColWidth(growCols[0], colWidth(growCols[0]) + spare);
       syncTableWidth();
     }
 
@@ -448,30 +465,57 @@
         th.appendChild(handle);
 
         handle.addEventListener('pointerdown', e => {
+          if (e.button !== 0 || dragging) return;
           e.preventDefault();
+          e.stopPropagation();
           const startX = e.clientX;
           const startWidths = cols.map((_, j) => colWidth(j));
           // When a column shrinks, the column to its right (or left, for the last one) takes up the slack
           const neighbor = i < cols.length - 1 ? i + 1 : i - 1;
-          handle.setPointerCapture(e.pointerId);
+          let lastX = startX, frame = 0, moved = false;
+          dragging = true;
+          try { handle.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone */ }
           handle.classList.add('dragging');
           document.body.classList.add('resizing');
 
-          const onMove = ev => {
+          const apply = () => {
+            frame = 0;
             startWidths.forEach((w, j) => setColWidth(j, w));
-            setColWidth(i, Math.max(MIN_COL_WIDTH, startWidths[i] + ev.clientX - startX));
+            setColWidth(i, Math.max(MIN_COL_WIDTH, startWidths[i] + lastX - startX));
             fillSpareWidth(neighbor);
           };
-          const onUp = () => {
+          const onMove = ev => {
+            // The button was released somewhere we did not hear about (outside the window, a dialog): stop here
+            if (ev.buttons === 0) { end(); return; }
+            lastX = ev.clientX;
+            if (Math.abs(lastX - startX) > 2) moved = true;
+            if (!frame) frame = requestAnimationFrame(apply);   // one layout per frame, however fast the mouse moves
+          };
+          // A drag that ends over a header must not also sort that column
+          const swallowClick = ev => { ev.stopPropagation(); ev.preventDefault(); };
+          function end() {
+            if (!dragging) return;
+            dragging = false;
+            if (frame) { cancelAnimationFrame(frame); apply(); }
             handle.classList.remove('dragging');
             document.body.classList.remove('resizing');
-            handle.removeEventListener('pointermove', onMove);
-            handle.removeEventListener('pointerup', onUp);
-            handle.removeEventListener('pointercancel', onUp);
-          };
-          handle.addEventListener('pointermove', onMove);
-          handle.addEventListener('pointerup', onUp);
-          handle.addEventListener('pointercancel', onUp);
+            try { handle.releasePointerCapture(e.pointerId); } catch { /* already released */ }
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', end);
+            window.removeEventListener('pointercancel', end);
+            window.removeEventListener('blur', end);
+            handle.removeEventListener('lostpointercapture', end);
+            if (moved) {
+              window.addEventListener('click', swallowClick, { capture: true, once: true });
+              setTimeout(() => window.removeEventListener('click', swallowClick, { capture: true }), 0);
+            }
+          }
+          // Listen on the window too, so a release anywhere (even off the table) always ends the drag
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', end);
+          window.addEventListener('pointercancel', end);
+          window.addEventListener('blur', end);
+          handle.addEventListener('lostpointercapture', end);
         });
       });
     }
@@ -479,8 +523,16 @@
     function initColumns() {
       setStartingWidths();
       attachResizeHandles();
-      // Refit whenever the table's container changes width (window resize, sidebar opened or closed)
-      new ResizeObserver(fitToContainer).observe(tableWrap);
+      // Refit when the table's container changes WIDTH (window resize, sidebar opened or closed). Height changes
+      // (rows wrapping differently after a column resize) are ignored, and nothing refits during a drag.
+      let lastWidth = tableWrap.clientWidth;
+      new ResizeObserver(() => {
+        const w = tableWrap.clientWidth;
+        if (w === lastWidth || dragging) return;
+        const change = w - lastWidth;
+        lastWidth = w;
+        fitToContainer(change);
+      }).observe(tableWrap);
     }
 
     // ---- Export: every row matching the search, across all pages, shown columns only ----
@@ -490,11 +542,54 @@
       return [header, ...body];
     }
 
-    $('.download-csv').addEventListener('click', () => {
+    // ---- Downloads ----
+    // With `downloads`: the server builds the file (the PDF takes a moment), so the button shows it is busy and a
+    // problem is written next to the buttons. Without: the table's own CSV / XLSX of what is shown.
+    const note = $('.download-note');
+    let busy = false;
+    function setBusy(btn, on) {
+      busy = on;
+      card.querySelectorAll('.file-btn').forEach(b => { b.disabled = on; });
+      btn.classList.toggle('is-busy', on);
+      btn.setAttribute('aria-busy', on ? 'true' : 'false');
+    }
+    function say(text) { note.textContent = text || ''; note.hidden = !text; }
+
+    async function serverDownload(btn, url, fallbackName) {
+      if (busy) return;
+      setBusy(btn, true);
+      say(btn.classList.contains('download-pdf') ? 'Preparing your PDF...' : '');
+      try {
+        let res;
+        try { res = await fetch(url, { credentials: 'same-origin' }); }
+        catch (e) { throw new Error('Could not reach Webqa. Check your connection and try again.'); }
+        if (!res.ok) {
+          const body = await res.json().catch(() => null);
+          throw new Error((body && body.error) || 'The file could not be created. Please try again.');
+        }
+        const blob = await res.blob();
+        const match = /filename="?([^";]+)"?/i.exec(res.headers.get('content-disposition') || '');
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = match ? match[1] : fallbackName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+        say('');
+      } catch (e) {
+        say(e.message);
+      } finally {
+        setBusy(btn, false);
+      }
+    }
+
+    $('.download-csv').addEventListener('click', ev => {
+      if (downloads && downloads.csv) { serverDownload(ev.currentTarget, downloads.csv, `${fileName}.csv`); return; }
       const csv = getTableData()
         .map(row => row.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(','))
         .join('\r\n');
-      const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
       link.download = `${fileName}.csv`;
@@ -502,9 +597,10 @@
       URL.revokeObjectURL(link.href);
     });
 
-    $('.download-xlsx').addEventListener('click', () => {
+    $('.download-xlsx').addEventListener('click', ev => {
+      if (downloads && downloads.xlsx) { serverDownload(ev.currentTarget, downloads.xlsx, `${fileName}.xlsx`); return; }
       if (typeof XLSX === 'undefined') {
-        alert('XLSX library failed to load. Check assets/js/vendor/xlsx.full.min.js is present.');
+        say('The Excel library could not be loaded. Reload the page and try again.');
         return;
       }
       const sheet = XLSX.utils.aoa_to_sheet(getTableData());
@@ -513,12 +609,25 @@
       XLSX.writeFile(book, `${fileName}.xlsx`);
     });
 
+    const pdfButton = $('.download-pdf');
+    if (pdfButton) pdfButton.addEventListener('click', ev => serverDownload(ev.currentTarget, downloads.pdf, `${fileName}.pdf`));
+
     // ---- Sticky header ----
     // Normally CSS position: sticky pins the header (smooth, handled by the browser).
     // Only when the table is wider than its container (it then scrolls sideways, which blocks CSS sticky)
     // does this script move the header itself as a fallback. It also adds the shadow while the header is pinned.
+    function stickyOffset() {
+      const v = getComputedStyle(card).getPropertyValue('--table-sticky-top').trim();
+      if (!v) return 0;
+      const n = parseFloat(v);
+      if (v.endsWith('rem')) return n * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      if (v.endsWith('em')) return n * parseFloat(getComputedStyle(card).fontSize);
+      return n || 0;
+    }
     function updateStickyHeader() {
-      const stickyTop = parseFloat(getComputedStyle(headers[0]).top) || 0;
+      // The page's offset for a fixed site header (--table-sticky-top, e.g. 4rem). Read from the variable, because in
+      // the fallback mode the header cells' own top is 0 (see the CSS).
+      const stickyTop = stickyOffset();
       const tableTop = table.getBoundingClientRect().top - stickyTop;
       const headHeight = table.tHead.offsetHeight;
       const lastRowHeight = tbody.rows.length ? tbody.rows[tbody.rows.length - 1].offsetHeight : 0;

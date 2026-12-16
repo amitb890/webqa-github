@@ -4,12 +4,14 @@
 //   const r = await checkTestable('example.com/page');
 //   if (r.testable) runTests(r.page)            // r.page = the fetched page, shared by all 39 tests
 //   else show(r.message)                        // e.g. "This URL returned a 404 (Not Found) and cannot be tested."
+import net from 'node:net';
 import { normaliseUrl } from './address.ts';
 import { requestOnce, NetError, describeCertCode, type RawResponse, type RequestOptions } from './net.ts';
-import { htmlKind, decodeHtml, isEmptyPage, detectChallenge, isSoft404, isLoginRedirect } from './detect.ts';
+import { htmlKind, decodeHtml, isEmptyPage, detectChallenge, isSoft404, isLoginRedirect, metaRefreshTarget } from './detect.ts';
 import { statusMessage, reasonMessage, warningMessage, redirectNote, type ReasonCode, type WarningCode } from './messages.ts';
 
-export type Hop = { url: string; status: number; location?: string };
+/** One redirect. `via: 'meta-refresh'` when the page itself redirected with <meta http-equiv="refresh"> (status is then the page's 200). */
+export type Hop = { url: string; status: number; location?: string; via?: 'meta-refresh' };
 
 export type Warning = { code: WarningCode; message: string; detail?: string };
 
@@ -61,6 +63,11 @@ export const DEFAULTS = {
 const RETRY_STATUS = new Set([502, 503, 504]);
 const REDIRECT_STATUS = new Set([301, 302, 303, 307, 308]);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const isIpHost = (host: string) => net.isIP(host.replace(/^\[|\]$/g, '')) !== 0;
+/** True when a meta refresh points back at the page itself (an auto-reloading page, not a redirect). */
+function sameAfterResolve(target: string, current: URL): boolean {
+  try { const t = new URL(target, current); t.hash = ''; return t.href === current.href; } catch { return false; }
+}
 
 export async function checkTestable(input: string, options: PreflightOptions = {}): Promise<PreflightResult> {
   const o = { ...DEFAULTS, ...options };
@@ -69,9 +76,12 @@ export async function checkTestable(input: string, options: PreflightOptions = {
 
   const norm = normaliseUrl(input, o.allowPrivate);
   if ('problem' in norm) {
-    return fail(norm.problem, reasonMessage(norm.problem, norm.problem === 'unsupported-scheme' ? norm.detail : ''), norm.detail);
+    const shown = norm.problem === 'unsupported-scheme' || norm.problem === 'invalid-host' || norm.problem === 'port-not-allowed';
+    return fail(norm.problem, reasonMessage(norm.problem, shown ? norm.detail : ''), norm.detail);
   }
-  const startUrl = norm.url;
+  let startUrl = norm.url;
+  let fellBackToHttp = false;
+  let metaRefreshTo = '';
 
   let current = startUrl;
   let certificateValid: boolean | null = startUrl.protocol === 'https:' ? true : null;
@@ -82,15 +92,41 @@ export async function checkTestable(input: string, options: PreflightOptions = {
 
   // Follow redirects one hop at a time, checking every target.
   for (;;) {
-    const got = await fetchWithRetry(current);
+    let got = await fetchWithRetry(current);
+    if ('error' in got && !redirects.length && current.href === startUrl.href) {
+      // Fallbacks for the address as typed (never for redirect targets):
+      const reason = got.error.testable ? '' : got.error.reason;
+      // "example.com" typed without a scheme and the site has no working https -> its http:// page, as browsers do.
+      if (!norm.typedScheme && current.protocol === 'https:' && (reason === 'connection-refused' || reason === 'tls-error' || reason === 'connection-reset')) {
+        const http = new URL(current.href);
+        http.protocol = 'http:';
+        const again = await fetchWithRetry(http);
+        if (!('error' in again)) { got = again; current = http; startUrl = http; fellBackToHttp = true; seen.add(http.href); certificateValid = null; }
+      }
+      // "example.com" whose bare domain does not exist while www.example.com does.
+      else if (reason === 'dns-not-found' && !/^www\./i.test(current.hostname) && !isIpHost(current.hostname)) {
+        const www = new URL(current.href);
+        www.hostname = 'www.' + www.hostname;
+        const again = await fetchWithRetry(www);
+        if (!('error' in again)) { got = again; current = www; startUrl = www; seen.add(www.href); }
+      }
+    }
     if ('error' in got) return got.error;
     const r = got.res;
-    if (!REDIRECT_STATUS.has(r.status) && !(r.status === 300 && r.headers.location)) {
-      res = r;
-      break;
+    let location: string | undefined;
+    let via: Hop['via'];
+    if (REDIRECT_STATUS.has(r.status) || (r.status === 300 && r.headers.location)) {
+      location = r.headers.location;
+    } else {
+      // A page that only sends the visitor on with <meta http-equiv="refresh" content="0; url=..."> (5 s or less)
+      // is a redirect too: browsers and search engines follow it, so the page it leads to is the one tested.
+      const target = r.status >= 200 && r.status < 300 ? metaRefreshTarget(r.headers['content-type'] ?? '', r.body) : null;
+      if (target && sameAfterResolve(target, current)) { res = r; break; }
+      if (!target) { res = r; break; }
+      location = target;
+      via = 'meta-refresh';
     }
-    const location = r.headers.location;
-    redirects.push({ url: current.href, status: r.status, location });
+    redirects.push(via ? { url: current.href, status: r.status, location, via } : { url: current.href, status: r.status, location });
     if (!location) return fail('redirect-without-location', reasonMessage('redirect-without-location'), `${r.status} without Location`, current.href, r.status);
     let next: URL;
     try {
@@ -105,6 +141,7 @@ export async function checkTestable(input: string, options: PreflightOptions = {
     if (redirects.length > o.maxRedirects) return fail('too-many-redirects', reasonMessage('too-many-redirects'), `${redirects.length} hops`, next.href, r.status);
     seen.add(next.href);
     if (next.protocol === 'https:' && certificateValid === null) certificateValid = true;
+    if (via) metaRefreshTo = next.href;
     current = next;
   }
 
@@ -132,6 +169,12 @@ export async function checkTestable(input: string, options: PreflightOptions = {
   // (cast: TypeScript cannot see that requestWithCert sets certificateValid to false)
   if ((certificateValid as boolean | null) === false) warnings.push({ code: 'ssl-invalid', message: warningMessage('ssl-invalid', certProblem), detail: certProblem });
   if (isSoft404(html)) warnings.push({ code: 'soft-404', message: warningMessage('soft-404') });
+  if (fellBackToHttp) warnings.push({ code: 'http-fallback', message: warningMessage('http-fallback') });
+  if (metaRefreshTo) warnings.push({ code: 'meta-refresh', message: warningMessage('meta-refresh', metaRefreshTo) });
+  // Secure address sending the visitor to an insecure one (on any hop).
+  if (finalUrl.protocol === 'http:' && (startUrl.protocol === 'https:' || redirects.some((h) => h.url.startsWith('https:')))) {
+    warnings.push({ code: 'insecure-redirect', message: warningMessage('insecure-redirect') });
+  }
 
   return {
     testable: true,

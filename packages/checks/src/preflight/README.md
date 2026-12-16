@@ -16,14 +16,24 @@ first build. Wording lives in `messages.ts` only.
 | `detect.ts` | Checks on a successful page: web page or file, empty page, security-check page, soft 404, login redirect |
 | `messages.ts` | Every message and warning the visitor sees, and the status-code names |
 | `cli.ts` | Try it on real addresses: `node preflight/cli.ts example.com https://example.com/x` |
-| `preflight.test.ts` | 36 automated tests against a local server (`npm test`) |
+| `preflight.test.ts` | Automated tests against a local server (`npm test`) |
 | `fixtures/` | Self-signed certificate for the SSL test. Test-only, never used on a real server. |
 
 ## Steps
 1. **Address** (`address.ts`, no network)
    - Trims it, adds `https://` when there is no scheme, drops `#fragments`, max 2,048 characters.
+   - **Copy-paste leftovers removed:** zero-width spaces, BOM, soft hyphens, quotes or `<>`/`()`/`[]` around
+     the address, a trailing comma or semicolon.
+   - **Scheme typos repaired:** `https//`, `https:/`, `https:///`, `https;//`, `htps://`, `htp://`,
+     `https://https://` → `https://` (or `http://`).
+   - **Refused with their own message:** several addresses at once (`multiple-urls`), an email address
+     (`email-address`), a host that breaks the DNS rules (`invalid-host`: empty part, part over 63
+     characters, name over 253, characters a domain cannot have, a hyphen at either end, a top-level
+     domain that is not letters or `xn--`), ports browsers refuse for web pages (`port-not-allowed`:
+     25 SMTP, 22 SSH, IRC, etc., the Fetch standard's "bad ports").
    - Only `http` and `https`. No `user:password@` in the address.
-   - Host must be a public name with a dot, or a public IP.
+   - Host must be a public name with a dot, or a public IP. Non-English names (`münchen.de`) and
+     underscores in subdomains are accepted.
    - **Refused as private:** `localhost`, `*.local`, `*.internal`, `*.lan`, `intranet`, loopback,
      10.x, 172.16–31.x, 192.168.x, 100.64–127.x, 169.254.x (incl. the cloud metadata address),
      0.x, multicast/reserved, IPv6 `::1`, `fc00::/7`, `fe80::/10`, IPv4-mapped forms of all of these.
@@ -38,6 +48,14 @@ first build. Wording lives in `messages.ts` only.
    Location), **up to 10**. Every hop is recorded (`redirects`) for the HTTP Status and Canonical tests.
    Each target goes through step 1 again. Stops on: a loop, an 11th hop, no Location, a target that is
    not a web address or is private.
+   **Meta refresh** (`<meta http-equiv="refresh" content="0; url=…">`, wait of 5 s or less, not inside
+   `<noscript>`, not pointing at the page itself) counts as a redirect too: it is followed with the same
+   checks and recorded as a hop with `via: 'meta-refresh'`, plus a `meta-refresh` warning.
+   **The page tested is the final one**: `http://problogger.net` is tested, saved and shown as
+   `https://problogger.com/` (the report adds "Redirected from http://problogger.net/").
+   **Fallbacks for the address as typed** (not for redirect targets): typed without a scheme and https
+   refuses, resets or fails the TLS handshake → the `http://` page is tested (`http-fallback` warning);
+   the bare domain does not exist → `www.` + domain is tried.
 5. **One retry**, after 2 s, for: timeouts, dropped connections, a failed DNS lookup (not "does not
    exist"), and status 502, 503, 504. The second answer is final.
 6. **Certificate** (agreed with Amit): if the HTTPS certificate is not valid (expired, self-signed, wrong
@@ -65,7 +83,9 @@ first build. Wording lives in `messages.ts` only.
    - **Soft 404** (agreed with Amit: tested, with a warning) → `soft-404` warning when the title or the
      first heading says 404 / page not found / does not exist / no longer available (also German,
      Spanish, French, Italian, Dutch).
-10. Not blockers, on purpose: `noindex`, robots.txt rules, missing title, slow pages. These are what the
+10. **Warnings** (tested anyway): `ssl-invalid`, `soft-404`, `insecure-redirect` (an https address ends
+    on an http page), `meta-refresh`, `http-fallback`.
+11. Not blockers, on purpose: `noindex`, robots.txt rules, missing title, slow pages. These are what the
     tests report on.
 
 ## Status-code messages (drafts)
@@ -97,14 +117,15 @@ Other reasons and their messages are in `messages.ts` (`reasonMessage`, `warning
 ## Result
 ```ts
 // Testable
-{ testable: true, message: null, warnings: [{ code: 'ssl-invalid' | 'soft-404', message, detail? }],
+{ testable: true, message: null, warnings: [{ code: 'ssl-invalid' | 'soft-404' | 'insecure-redirect' | 'meta-refresh' | 'http-fallback', message, detail? }],
   page: { requestedUrl, finalUrl, status, statusText, headers, contentType, html, bytes,
           redirects: [{ url, status, location }], ip, certificateValid: true | false | null, timeMs } }
 
 // Not testable
 { testable: false, reason, message, detail?, requestedUrl, finalUrl?, status?, redirects, timeMs }
 ```
-`reason` is one of: `invalid-url`, `unsupported-scheme`, `private-address`, `dns-not-found`, `dns-failed`,
+`reason` is one of: `invalid-url`, `unsupported-scheme`, `private-address`, `multiple-urls`, `email-address`,
+`invalid-host`, `port-not-allowed`, `dns-not-found`, `dns-failed`,
 `connection-refused`, `connection-reset`, `unreachable`, `timeout`, `tls-error`, `too-large`, `bad-response`,
 `redirect-loop`, `too-many-redirects`, `redirect-without-location`, `redirect-not-allowed`, `http-status`,
 `no-content`, `not-html`, `empty-page`, `blocked`, `login-required`. `detail` is technical (for logs and
@@ -122,6 +143,5 @@ and records certificate problems as a warning instead of ignoring them.
 ## Not done yet
 - Not connected to the website: the "Test Now" forms, the loader and the tool pages do not call it yet
   (needs `Code/Backend/api/`, the next step).
-- Pages that redirect with `<meta http-equiv="refresh">` or JavaScript are tested as they are; the
-  redirect is not followed.
+- Pages that redirect with JavaScript only are tested as they are (no browser runs their scripts).
 - Login and soft-404 detection are pattern-based (English plus a few languages) and can miss cases.

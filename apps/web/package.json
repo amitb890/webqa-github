@@ -17,6 +17,7 @@
     "@webqa/config": "*",
     "@webqa/db": "*",
     "@webqa/discovery": "*",
+    "@webqa/exports": "*",
     "@webqa/validation": "*",
     "next": "16.5.1",
     "react": "19.3.1",

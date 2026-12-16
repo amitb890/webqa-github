@@ -12,12 +12,12 @@ export const resultStatus = pgEnum('result_status', ['pass', 'warn', 'fail', 'er
 /** A test run of one page, started from a Test Now form. Ids continue from version 1 (the last live id was 102281). */
 export const tests = pgTable('tests', {
   id: bigint('id', { mode: 'number' }).primaryKey().generatedByDefaultAsIdentity({ startWith: 102282 }),
-  /** What the visitor typed, tidied. */
+  /** The page that was tested: the address after redirects (e.g. typed http://problogger.net -> https://problogger.com/). */
   url: text('url').notNull(),
+  /** What the visitor typed, tidied (https:// added, #fragment dropped). Equal to url when there was no redirect. */
+  requestedUrl: text('requested_url'),
   /** Host without www., for search and for grouping by site later. */
   domain: text('domain').notNull(),
-  /** The address after redirects (set by the preflight). */
-  finalUrl: text('final_url'),
   httpStatus: bigint('http_status', { mode: 'number' }),
   status: testStatus('status').notNull().default('queued'),
   /** Which form started it: home, footer, report, features, tools, other. */

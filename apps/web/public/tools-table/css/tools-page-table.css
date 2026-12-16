@@ -99,6 +99,13 @@
 .table-card .file-btn:hover { background: #f9fafb; border-color: var(--tpt-control-border); transform: translateY(-1px); }
 .table-card .file-btn:focus-visible { outline: none; border-color: var(--tpt-accent); box-shadow: 0 0 0 4px var(--tpt-accent-ring); }
 .table-card .file-btn img { width: 26px; height: 26px; }
+/* Downloads built on the server: busy while the file is made, and a note beside the buttons when it fails. */
+.table-card .file-btn:disabled { cursor: progress; opacity: 0.55; transform: none; }
+.table-card .file-btn.is-busy { opacity: 1; animation: tpt-pulse 1s ease-in-out infinite; }
+@keyframes tpt-pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .table-card .file-btn.is-busy { animation: none; } }
+.table-card .download-note { align-self: center; margin-left: 4px; color: var(--tpt-text-muted); font-size: 13px; }
+.table-card .download-note[hidden] { display: none; }
 /* Hover tooltip: "Download CSV" / "Download XLSX", with a small pointer */
 .table-card .file-btn::before,
 .table-card .file-btn::after {
@@ -133,6 +140,11 @@
 }
 .table-card .file-btn:hover::after, .table-card .file-btn:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
 .table-card .file-btn:hover::before, .table-card .file-btn:focus-visible::before { opacity: 1; transform: translate(-50%, 0) rotate(45deg); }
+/* The first button sits near the card's left edge, and the card clips what sticks out (overflow: clip): its tooltip
+   starts at the button's left edge instead of being centred, so "Download CSV" is never cut off. */
+.table-card .downloads .file-btn:first-child::after { left: 0; transform: translate(0, -2px); }
+.table-card .downloads .file-btn:first-child:hover::after,
+.table-card .downloads .file-btn:first-child:focus-visible::after { transform: translate(0, 0); }
 
 .table-card .search { position: relative; }
 .table-card .search img {
@@ -213,6 +225,10 @@
   user-select: none;
   z-index: 2; /* stays above the rows while the header is stuck */
 }
+/* When the table scrolls sideways (no .fits), its scroll box becomes the sticky container, so the page offset
+   above would push the header down over the first row. Then the header stays in place and the script moves it
+   (updateStickyHeader in tools-page-table.js). */
+.table-card .table-wrap:not(.fits) th { top: 0; }
 /* Compact columns (Yes/No, Length): as narrow as possible, with tighter side padding */
 .table-card th.col-compact, .table-card td.col-compact { padding-left: 8px; padding-right: 8px; }
 .table-card th.col-compact .sort-btn { gap: 4px; }

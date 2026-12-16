@@ -9,6 +9,9 @@ next-env.d.ts
 # Local database (PGlite) and other local data
 .data/
 
+# Sample downloads written by `npm run preview -w @webqa/exports`
+.preview/
+
 # Environment files: only the example is committed
 .env
 .env.*

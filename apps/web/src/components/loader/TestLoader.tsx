@@ -7,35 +7,32 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { api } from '@/lib/client/api';
-import { STORAGE } from '@/lib/site';
+import { LOADER_PICTURES, useLoaderPicture } from './useLoaderPicture';
 import './loader.css';
 
 /** The loader's timing and pictures. public/loader/loader-1.webp … loader-15.webp are version 1's loader GIFs. */
-export const LOADER = { pictures: 15, minMs: 2500, perStepMs: 1200, pollMs: 800 };
+export const LOADER = { pictures: LOADER_PICTURES, minMs: 2500, perStepMs: 1200, pollMs: 800 };
 
-type Progress = { status: string; url: string; message: string | null; steps: { key: string; label: string; done: boolean }[] };
+type Step = { key: string; label: string; group: string; done: boolean; result: 'pass' | 'warn' | 'fail' | null };
+type Progress = { status: string; url: string; message: string | null; steps: Step[] };
+
+const RESULT_LABEL = { pass: 'Pass', warn: 'Warning', fail: 'Fail' } as const;
 
 /** "Meta Title" -> "meta title", but short forms such as CSS, JS and HTTP keep their capitals. */
 const lower = (name: string) => name.split(' ').map((w) => (/^[A-Z0-9]{2,}s?$/.test(w) ? w : w.toLowerCase())).join(' ');
 
 export default function TestLoader({ stepLabels }: { stepLabels: string[] }) {
   const id = useSearchParams().get('id');
-  const [picture, setPicture] = useState<number | null>(null);
+  const picture = useLoaderPicture();
   const [ready, setReady] = useState(false);
   const [pct, setPct] = useState(0);
   const [info, setInfo] = useState<Progress | null>(null);
   const [error, setError] = useState('');
   const finished = useRef(false);
-
-  // A random picture for each test, never the same one twice in a row.
-  useEffect(() => {
-    let last = 0;
-    try { last = Number(localStorage.getItem(STORAGE.loaderPicture)); } catch { /* ignore */ }
-    let n: number;
-    do { n = 1 + Math.floor(Math.random() * LOADER.pictures); } while (LOADER.pictures > 1 && n === last);
-    try { localStorage.setItem(STORAGE.loaderPicture, String(n)); } catch { /* ignore */ }
-    setPicture(n);
-  }, []);
+  // "Show details": the tests by category with their results, as on version 1's loader. Closed by default.
+  const [showDetails, setShowDetails] = useState(false);
+  // Categories the visitor opened or closed themselves; others follow the test that is running.
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (!id) return;
@@ -80,6 +77,22 @@ export default function TestLoader({ stepLabels }: { stepLabels: string[] }) {
 
   const labels = info?.steps.map((s) => s.label) ?? stepLabels;
   const done = pct >= 100;
+
+  // A test counts as finished on screen only once the bar has reached it, so the list and the bar agree
+  // (the server is often done long before the bar).
+  const steps = info?.steps ?? [];
+  const reached = done ? steps.length : Math.floor((pct / 100) * steps.length);
+  const shown = steps.map((s, i) => ({ ...s, finished: s.done && s.result !== null && i < reached }));
+  const current = shown.find((s) => !s.finished);
+  const groups = [...new Set(shown.map((s) => s.group))].map((g) => {
+    const tests = shown.filter((s) => s.group === g);
+    return {
+      name: g, tests,
+      passed: tests.filter((t) => t.finished && t.result === 'pass').length,
+      failed: tests.filter((t) => t.finished && t.result !== 'pass').length,
+    };
+  });
+  const completed = shown.filter((s) => s.finished).length;
   const stepText = !id ? '' : done ? 'All checks done.' : pct === 0 ? 'Starting the test…'
     : `Checking ${lower(labels[Math.min(labels.length - 1, Math.floor((pct / 100) * labels.length))] ?? '')}…`;
 
@@ -101,6 +114,44 @@ export default function TestLoader({ stepLabels }: { stepLabels: string[] }) {
             <p aria-live="polite">{stepText}</p>
             <p className="loader-pct">{pct}%</p>
           </div>
+
+          {steps.length > 0 && (
+            <>
+              <button type="button" className="loader-toggle" aria-expanded={showDetails} aria-controls="loader-details" onClick={() => setShowDetails((v) => !v)}>
+                {showDetails ? 'Hide details' : 'Show details'}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+              <div className="loader-details" id="loader-details" hidden={!showDetails}>
+                <h2>Completed tests <span>{completed}/{steps.length}</span></h2>
+                {groups.map((g) => {
+                  const open = openGroups[g.name] ?? (current ? current.group === g.name : false);
+                  return (
+                    <details key={g.name} className="loader-group" open={open}
+                      onToggle={(e) => { const o = e.currentTarget.open; if (o !== open) setOpenGroups((m) => ({ ...m, [g.name]: o })); }}>
+                      <summary>
+                        <span className="loader-group-name">{g.name}</span>
+                        <span className="loader-count is-pass">{g.passed} passed</span>
+                        <span className="loader-count is-fail">{g.failed} failed</span>
+                        <svg className="loader-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                      </summary>
+                      <table>
+                        <thead><tr><th scope="col">Test</th><th scope="col">Status</th><th scope="col">Result</th></tr></thead>
+                        <tbody>
+                          {g.tests.map((t) => (
+                            <tr key={t.key} className={t.finished ? 'is-done' : t === current ? 'is-running' : 'is-waiting'}>
+                              <td>{t.label}</td>
+                              <td>{t.finished ? 'Done' : t === current ? <span className="loader-testing">Testing…</span> : 'Waiting'}</td>
+                              <td>{t.finished && t.result ? <span className={`loader-result is-${t.result}`}>{RESULT_LABEL[t.result]}</span> : null}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </details>
+                  );
+                })}
+              </div>
+            </>
+          )}
         </>
       )}
 

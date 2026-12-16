@@ -9,7 +9,7 @@ import { toolArticleSlugs } from '@/lib/tool-articles';
 
 const STATIC = [
   '/', '/about', '/features', '/features/webpage-audit', '/features/reports', '/features/settings', '/features/website-tracker',
-  '/tools', '/articles', '/support', '/test-archive',
+  '/tools', '/articles', '/support',
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

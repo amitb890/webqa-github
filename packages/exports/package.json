@@ -1,0 +1,29 @@
+{
+  "name": "@webqa/exports",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Downloads of test results: PDF, Excel (XLSX) and CSV, for analysis reports and tool runs. One neutral document model, three renderers.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "preview": "node --import tsx scripts/preview.ts",
+    "assets": "node scripts/build-assets.ts"
+  },
+  "dependencies": {
+    "@react-pdf/renderer": "^4.9.2",
+    "@webqa/checks": "*",
+    "@webqa/config": "*",
+    "exceljs": "^4.4.0",
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/noto-sans-arabic": "^5.3.1",
+    "@types/react": "^19.3.4",
+    "tsx": "^4.23.16"
+  }
+}

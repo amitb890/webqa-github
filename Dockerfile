@@ -12,6 +12,7 @@ COPY packages/checks/package.json packages/checks/
 COPY packages/config/package.json packages/config/
 COPY packages/db/package.json packages/db/
 COPY packages/discovery/package.json packages/discovery/
+COPY packages/exports/package.json packages/exports/
 COPY packages/validation/package.json packages/validation/
 RUN npm ci
 COPY . .

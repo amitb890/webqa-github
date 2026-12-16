@@ -3,7 +3,7 @@ export const featureBlocks = [
   { title: 'Webpage Audit', href: '/features/webpage-audit', bg: 'bg-page', image: 'features-root/Group-1017.webp',
     lead: 'Run precise, per-URL audits against criteria you control (e.g., title length, casing rules, “must not equal H1”) and get clear Pass/Fail outcomes. Every analysis has a shareable URL and export options (PDF/CSV/XLSX).',
     sub: 'Standards-based checks you can act on fast',
-    points: [['Standards based auditing', 'Define acceptance criteria per test. Webqa returns clear Pass/Fail results against your rules—not generic ones.'], ['Shareable results', 'Every analysis gets a permanent, shareable URL; export findings as PDF, CSV, or XLSX for smooth reviews and hand-offs.'], ['Bulk checks at scale', 'Use Tools to run a single check on up to 100 URLs—perfect for templates and key sections—then download results as CSV/XLSX.']] },
+    points: [['Standards based auditing', 'Define acceptance criteria per test. Webqa returns clear Pass/Fail results against your rules—not generic ones.'], ['Shareable results', 'Every analysis gets a permanent, shareable URL; export findings as PDF, CSV, or XLSX for smooth reviews and hand-offs.'], ['Bulk checks at scale', 'Use Tools to run a single check on up to 100 URLs—perfect for templates and key sections—then download the results as PDF, Excel or CSV.']] },
   { title: 'Customized Auditing Settings', href: '/features/settings', bg: 'bg-white', image: 'features-root/Group-1036-(1).webp',
     lead: 'Define acceptance criteria at the project level so every audit reflects your standards—not generic ones. Tune only the parameters you care about.',
     sub: 'Your rules, consistently applied across every audit',
@@ -116,5 +116,5 @@ export const trackerFaq = [
   { q: 'What data does the tracker include, and how is it organized?', a: 'Results from 38 tests across SEO, performance, best practices, and security. URLs are grouped by directory, so you can compare sections/templates and spot regressions quickly.' },
   { q: 'Can I customize the tracker to match how my team reviews pages?', a: 'Yes. Hide columns or entire tests, reorder columns like a spreadsheet, and tailor views for SEO, content, or engineering. Re-check all or selected URLs; last-checked dates show freshness.' },
   { q: 'How do pass/fail indicators and recency help me prioritize fixes?', a: 'Green cells mean a metric passed; red cells flag failures—priorities pop instantly. The last-checked date helps you judge freshness after releases, then jump to the matching report to fix fast.' },
-  { q: 'Can I export the tracker and work in Excel/Sheets if needed?', a: 'Yes. Export the tracker to CSV/XLSX for Excel/Sheets. Individual Webpage Audits export to PDF/CSV/XLSX and have shareable links. Bulk Tools runs aren’t saved as links but their tables can be downloaded.' },
+  { q: 'Can I export the tracker and work in Excel/Sheets if needed?', a: 'Yes. Export the tracker to CSV/XLSX for Excel/Sheets. Individual Webpage Audits export to PDF/CSV/XLSX and have shareable links. Bulk Tools runs are saved with a link under Previous Tests and download as PDF, Excel or CSV too.' },
 ];

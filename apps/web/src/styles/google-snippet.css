@@ -8,7 +8,7 @@
 /* Place in the row: the right-hand column beside the message (wide screens), under it on phones. */
 .rt-body.has-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 @media (min-width: 64rem) { .rt-body.has-side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; } }
-.rt-body.has-side > .rt-panels { grid-column: 1 / -1; }
+.rt-body.has-side > .rt-details { grid-column: 1 / -1; }
 
 .gs { min-width: 0; align-self: start; }
 .gs[hidden] { display: none; }

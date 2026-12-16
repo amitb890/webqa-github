@@ -5,7 +5,8 @@
 import type { MetaTitleResult, MetaTitleRules } from './meta-title.ts';
 import type { SiteInfo } from '../shared/site-info.ts';
 import { rewritten, casingNodes } from '../shared/casing-advice.ts';
-import { inWords, len, type Criterion, type FixDoc, type FixNode, type Presentation } from '../shared/advice-types.ts';
+import { FIX_VIDEO } from '../shared/fix-help.ts';
+import { inWords, len, type Criterion, type ExportData, type ExportField, type FixDoc, type FixNode, type Presentation } from '../shared/advice-types.ts';
 
 /** What the meta-title check stores: the test's result, the page's description (for the preview) and its site info. */
 export type MetaTitleOutput = MetaTitleResult & SiteInfo & { description: string };
@@ -124,67 +125,116 @@ export function present(t: MetaTitleOutput, rules: MetaTitleRules): Presentation
 
 const block = (heading: string, ...children: FixNode[]): FixNode => ({ t: 'section', heading, children });
 
-/** The "How to fix this" window: a suggested title, then one part per failed rule (and warnings). */
+/** Every rule with its result, then warnings: the "What we checked" list at the top of the window. */
+function checklist(t: MetaTitleOutput): FixNode {
+  return { t: 'checklist', items: [
+    ...(t.rules || []).map((r) => ({ text: r.text, status: r.status })),
+    ...(t.warnings || []).map((w) => ({ text: w.message, status: 'warn' as const })),
+  ] };
+}
+
+/**
+ * The "How to fix this" window. Order: one line on what is wrong, what was checked, the title now (characters past the
+ * maximum marked), one suggested title that fixes everything it can (with Copy), then a numbered step per failed rule,
+ * and a video.
+ */
 export function howToFix(t: MetaTitleOutput, rules: MetaTitleRules): FixDoc {
   const heading = 'How to fix: Meta Title';
-  const nodes: FixNode[] = [];
-  const max = rules?.maxLength?.value, min = rules?.minLength?.value;
+  const max = rules?.maxLength?.on ? rules.maxLength.value : undefined;
+  const min = rules?.minLength?.on ? rules.minLength.value : undefined;
   const fails = (t.rules || []).filter((r) => r.status === 'fail');
 
   if (!t.title) {
     const guess = t.h1s?.[0] || t.siteName || 'A short description of the page';
-    nodes.push({ t: 'p', text: t.title === null
-      ? 'The page has no <title> tag. Search engines and browsers use it as the page\'s name, so every page needs one.'
-      : 'The page has a <title> tag, but there is nothing in it.' });
-    nodes.push(block('Add this to the page', { t: 'code', text: `<head>\n  <title>${guess}</title>\n</head>` }));
-    return { heading, nodes };
+    const example = t.siteName && guess !== t.siteName && !guess.toLowerCase().includes(t.siteName.toLowerCase()) ? `${guess} | ${t.siteName}` : guess;
+    return {
+      heading, video: FIX_VIDEO,
+      lead: t.title === null ? 'This page has no <title> tag.' : 'This page has a <title> tag, but it is empty.',
+      nodes: [
+        { t: 'p', text: 'The meta title is the clickable headline in search results and the name on the browser tab. Every page needs its own.' },
+        { t: 'steps', items: [
+          { heading: 'Add a title to the page', children: [
+            { t: 'p', text: `Put it inside the page's <head>. ${t.h1s?.[0] ? 'This example uses your H1 heading' + (t.siteName ? ' and your site name' : '') + '; check that it describes the page.' : 'Describe the page in a few words.'}` },
+            { t: 'copy', code: true, text: `<title>${example}</title>` },
+          ] },
+          { heading: 'Keep it short and specific', children: [
+            { t: 'list', items: [
+              `${max ? `Up to ${max} characters` : 'About 50 to 60 characters'}, so search engines show all of it.`,
+              'Most important words first; the site name, if you use it, at the end.',
+              'A different title for every page.',
+            ] },
+          ] },
+        ] },
+      ],
+    };
   }
 
-  nodes.push({ t: 'p', cls: 'cm-intro', text: fails.length
-    ? `The meta title did not pass ${fails.length === 1 ? 'one rule' : `${inWords(fails.length)} rules`}. Here is how to fix ${fails.length === 1 ? 'it' : 'each one'}.`
-    : 'The meta title passed your rules, but there is something to check.' });
-  // The failed rules (and warnings), as bullets, right under that line.
-  if (fails.length || t.warnings?.length) {
-    nodes.push({ t: 'list', failed: true, items: [...fails.map((r) => r.text), ...(t.warnings || []).map((w) => w.message)] });
-  }
-  nodes.push(block(`Your meta title now (${t.length} characters)`, { t: 'p', cls: 'cm-title', text: t.title }));
+  const nodes: FixNode[] = [];
+  nodes.push(block('What we checked', checklist(t)));
+  nodes.push({ t: 'current', label: 'Your meta title now', text: t.title, length: t.length, max, min });
 
   const all = suggestedTitle(t, rules);
   if (all) {
-    nodes.push({
-      t: 'section', cls: 'cm-suggest', heading: 'Suggested meta title', children: [
-        { t: 'quote', cls: 'cm-suggest-text', text: all },
-        { t: 'p', cls: 'cm-help', text: `${len(all)} characters. Made from your current title: check that it still describes the page before you use it.` },
-      ],
-    });
+    nodes.push({ t: 'section', cls: 'cm-suggest', heading: 'Suggested meta title', children: [
+      { t: 'copy', text: all, note: `${len(all)} characters${fails.length > 1 ? ', fixes all of the above it can' : ''}. Made from your current title: check that it still describes the page.` },
+    ] });
   }
 
+  const steps: { heading: string; children: FixNode[] }[] = [];
   if (failed(t, 'max-length') && max !== undefined) {
-    nodes.push(block(`Too long: ${t.length} characters, the maximum is ${max}`,
-      { t: 'p', text: 'Search engines cut long titles in their results, so the end of your title may not be seen.' },
-      { t: 'list', items: ['Put the most important words first.', 'Remove filler words and repeated words.', 'If the title ends with the site name, shorten or drop it.'] },
+    steps.push({ heading: `Shorten it to ${max} characters or fewer (${t.length - max} too many)`, children: [
+      { t: 'p', text: 'Search engines cut long titles, so the end of yours may not be seen. The marked part above is what goes past the limit.' },
+      { t: 'list', items: ['Put the most important words first.', 'Remove filler words and words that repeat.', 'If the title ends with the site name, shorten it or drop it.'] },
       { t: 'p', cls: 'cm-help', text: 'For example:' },
-      { t: 'quote', cls: 'cm-example', text: shorten(casingFixed(t) ?? t.title, max) }));
+      { t: 'copy', text: shorten(casingFixed(t) ?? t.title, max) },
+    ] });
   }
   if (failed(t, 'min-length') && min !== undefined) {
-    const longer = withSiteName(t.title, t.siteName, rules?.maxLength?.on ? max ?? null : null);
-    nodes.push(block(`Too short: ${t.length} characters, the minimum is ${min}`,
-      { t: 'p', text: 'A very short title does not tell searchers enough about the page. Say what the page is about in a few more words.' },
-      ...(longer && len(longer) >= min ? [{ t: 'p', cls: 'cm-help', text: 'For example:' } as FixNode, { t: 'quote', cls: 'cm-example', text: longer } as FixNode] : [])));
+    const longer = withSiteName(t.title, t.siteName, max ?? null);
+    steps.push({ heading: `Make it at least ${min} characters (${min - t.length} more)`, children: [
+      { t: 'p', text: 'A very short title does not tell searchers enough. Add what the page offers, a key detail or the site name.' },
+      ...(longer && len(longer) >= min ? [{ t: 'p', cls: 'cm-help', text: 'For example:' } as FixNode, { t: 'copy', text: longer } as FixNode] : []),
+    ] });
   }
   if (failed(t, 'not-h1')) {
-    const title = t.title;
-    const h1 = t.h1s?.find((h) => h.toLowerCase().trim() === title.toLowerCase().trim()) || t.h1s?.[0] || '';
-    const other = withSiteName(title, t.siteName, rules?.maxLength?.on ? max ?? null : null);
-    nodes.push(block('Same as the H1 heading',
-      { t: 'p', text: `The meta title and the H1 heading both say "${h1}". The meta title is shown in search results and on the browser tab; the H1 is the heading on the page. Use the title to add something: the site name, a benefit or a key detail.` },
-      ...(other ? [{ t: 'p', cls: 'cm-help', text: 'For example:' } as FixNode, { t: 'quote', cls: 'cm-example', text: other } as FixNode] : [])));
+    const h1 = t.h1s?.find((h) => h.toLowerCase().trim() === t.title!.toLowerCase().trim()) || t.h1s?.[0] || '';
+    const other = withSiteName(t.title, t.siteName, max ?? null);
+    steps.push({ heading: 'Make it different from the H1 heading', children: [
+      { t: 'p', text: `The meta title and the H1 heading both say "${h1}". The H1 is the heading people see on the page; the title is what they see in search results before they click. Use the title to add something: the site name, a benefit or a key detail.` },
+      ...(other ? [{ t: 'p', cls: 'cm-help', text: 'For example:' } as FixNode, { t: 'copy', text: other } as FixNode] : []),
+    ] });
   }
   if (failed(t, 'casing') && t.casingDetail) {
-    nodes.push({ t: 'section', heading: 'Casing', children: [] }, ...casingNodes(t.title, t.casingDetail));
+    steps.push({ heading: 'Fix the casing', children: casingNodes(t.title, t.casingDetail) });
   }
-  for (const w of t.warnings || []) nodes.push(block('Also check', { t: 'p', text: w.message }));
-  return { heading, nodes };
+  for (const w of t.warnings || []) steps.push({ heading: 'Also check', children: [{ t: 'p', text: w.message }] });
+  if (steps.length) nodes.push({ t: 'section', heading: steps.length === 1 ? 'How to fix it' : 'How to fix it, step by step', children: [{ t: 'steps', items: steps }] });
+  return {
+    heading, video: FIX_VIDEO, nodes,
+    lead: fails.length
+      ? `Your meta title did not pass ${fails.length === 1 ? 'one rule' : `${inWords(fails.length)} rules`}. ${fails.length === 1 ? 'Here is how to fix it.' : 'Here is how to fix each one.'}`
+      : 'Your meta title passed your rules, but there is something to check.',
+  };
+}
+
+/**
+ * What the downloads (PDF, Excel, CSV) show for this result, as labelled columns. Only the rules the visitor ticked get
+ * a column, like the tool page's table. The labels and their order never depend on the result.
+ */
+export function exportData(t: MetaTitleOutput, rules: MetaTitleRules): ExportData {
+  const h1Rule = t.rules.find((x) => x.id === 'not-h1');
+  const fields: ExportField[] = [{ label: 'Content', value: t.title ?? '' }];
+  if (rules?.maxLength?.on || rules?.minLength?.on) {
+    fields.push({ label: 'Length', value: t.title ? t.length : null, status: failed(t, 'max-length') || failed(t, 'min-length') ? 'fail' : undefined });
+  }
+  if (rules?.notEqualH1) {
+    const same = h1Rule && h1Rule.status !== 'not-checked' ? (h1Rule.status === 'fail' ? 'Yes' : 'No') : null;
+    fields.push({ label: 'Title equal to H1', value: same, status: same === 'Yes' ? 'fail' : undefined });
+  }
+  if (rules?.casing?.on) {
+    fields.push({ label: 'Casing', value: t.title && t.casing ? CASING_NAME[t.casing] ?? null : null, status: failed(t, 'casing') ? 'fail' : undefined });
+  }
+  return { fields };
 }
 
 /** The values the tool page's results table shows for one URL. */

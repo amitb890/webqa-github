@@ -91,6 +91,19 @@ items as bullets with examples made from the page's own description.
 **Tool page row:** #, URL, Content (the description; why it failed in small red text under it, and "How to fix
 this"), Length (when a length rule is ticked), Result.
 
+## Downloads (PDF, Excel, CSV)
+`exportData()` in `advice.ts` lists what this test adds to the downloads (analysis report and tool page, built by
+`packages/exports`; see its README). Columns, in order, for the default rules:
+
+| Column | Value | Marked red when |
+|---|---|---|
+| Content | the cleaned description (empty = nothing found) | |
+| Length | characters (a number) | over the maximum / under the minimum |
+| Same as meta title | Yes / No (only when that rule is on) | Yes |
+
+A column is left out when its rule is switched off. The wording is the same as on the page, from `present()` and
+`howToFix()`. The Google preview is drawn in the PDF.
+
 ## 6. Differences from version 1 (`RunTest.php` `description()`)
 | Version 1 | Version 2 |
 |---|---|

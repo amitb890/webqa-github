@@ -43,7 +43,7 @@ export async function claimTest(id: number): Promise<boolean> {
   return rows.length === 1;
 }
 
-export async function updateTest(id: number, values: Partial<Pick<Test, 'finalUrl' | 'httpStatus' | 'warnings' | 'reason' | 'message'>>) {
+export async function updateTest(id: number, values: Partial<Pick<Test, 'url' | 'domain' | 'httpStatus' | 'warnings' | 'reason' | 'message'>>) {
   const db = await getDb();
   await db.update(tests).set(values).where(eq(tests.id, id));
 }

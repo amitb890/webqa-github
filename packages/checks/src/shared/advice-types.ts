@@ -21,9 +21,22 @@ export type FixNode =
   | { t: 'table'; head: [string, string]; rows: [string, string][] }
   | { t: 'after'; label: string; text: string }
   | { t: 'chips'; items: string[] }
-  | { t: 'link'; href: string; text: string };
+  | { t: 'link'; href: string; text: string }
+  /** Every rule of the test with its result (pass / fail / warning / not checked). */
+  | { t: 'checklist'; items: { text: string; status: 'pass' | 'fail' | 'warn' | 'not-checked' }[] }
+  /** The page's current text, its length against the limits, and the characters past `max` marked. */
+  | { t: 'current'; label: string; text: string; length: number; max?: number; min?: number }
+  /** A ready-to-use text with a Copy button. `note` is a short line under it. */
+  | { t: 'copy'; text: string; note?: string; code?: boolean }
+  /** Numbered steps, one per thing to fix. */
+  | { t: 'steps'; items: { heading: string; children: FixNode[] }[] };
 
-export type FixDoc = { heading: string; nodes: FixNode[] };
+/**
+ * The "How to fix this" window. `lead` is one short line under the heading (what is wrong, in a sentence).
+ * `video` is a YouTube video; the window offers "Read the steps" or "Watch the video" (shared/fix-help.ts: one place to swap it).
+ */
+export type FixDoc = { heading: string; lead?: string; nodes: FixNode[]; video?: FixVideo };
+export type FixVideo = { youtubeId: string; title: string };
 
 /** One line of the "Chosen acceptance criteria" panel. `icon` picks a small picture. */
 export type Criterion = { icon: 'tag' | 'max' | 'min' | 'h1' | 'case' | 'skip' | 'desc' | 'same'; name: string; value: string; note?: string; off?: boolean };
@@ -46,6 +59,34 @@ export type Presentation = {
   /** A "How to fix this" window exists. */
   hasFix: boolean;
 };
+
+/**
+ * What a check found, in a form the downloads (PDF, Excel, CSV) can use. Every check describes its own findings here,
+ * and @webqa/exports turns them into columns, cells and layout, so a new test appears in all three files without
+ * touching the export code. See packages/exports/README.md.
+ *
+ * `label` is a column heading in the tool tables and the Excel / CSV files, so keep it short ("Length", "Casing") and keep
+ * the same labels, in the same order, for every result of a check (use `null` for "not applicable").
+ */
+export type ExportField = {
+  label: string;
+  /** The finding. `null` or '' = nothing to show for this page (it shows as an empty cell). Numbers stay numbers in Excel. */
+  value: string | number | null;
+  /** Colours the value: 'fail' when this finding is what made the check fail (e.g. a title that is too long). */
+  status?: 'pass' | 'fail';
+};
+
+/**
+ * A list-shaped finding (e.g. every image on the page, every broken link): a small table with its own columns. Shown as a
+ * table in the PDF and on its own sheet in Excel. Keep it to what a person would read; hundreds of rows are fine.
+ */
+export type ExportTable = {
+  title: string;
+  columns: string[];
+  rows: (string | number | null)[][];
+};
+
+export type ExportData = { fields: ExportField[]; tables?: ExportTable[] };
 
 export const inWords = (n: number) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);
 

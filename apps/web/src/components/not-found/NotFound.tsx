@@ -7,7 +7,6 @@ import './not-found.css';
 const links = [
   { href: '/features', label: 'Features' },
   { href: '/tools', label: 'Free SEO tools' },
-  { href: '/test-archive', label: 'Previous tests' },
   { href: '/about', label: 'About Webqa' },
 ];
 

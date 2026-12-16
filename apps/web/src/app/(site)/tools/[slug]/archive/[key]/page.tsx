@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { getToolRun } from '@webqa/db';
-import { toolBySlug, toolGroupOf } from '@webqa/config';
+import { toolBySlug } from '@webqa/config';
 import ArchivedResults from '@/components/tools/ArchivedResults';
 import type { ToolAnswer } from '@/components/tools/results';
 import LocalDate from '@/components/ui/LocalDate';
@@ -32,20 +32,15 @@ export default async function ToolArchivePage({ params }: Props) {
   // Keep links working if someone edits the tool part of the address.
   if (run.toolSlug !== slug) permanentRedirect(`/tools/${run.toolSlug}/archive/${key}`);
   const tool = toolBySlug(run.toolSlug);
-  const group = toolGroupOf(run.toolSlug);
   if (!tool) notFound();
 
-  const answer: ToolAnswer = { test: run.checkName, rules: run.rules, results: run.results as ToolAnswer['results'] };
+  const answer: ToolAnswer = { test: run.checkName, rules: run.rules, results: run.results as ToolAnswer['results'], archive: `/tools/${run.toolSlug}/archive/${key}` };
   const n = run.urlCount;
 
   return (
     <section className="container-x pb-14 pt-8 md:pt-10">
       <div className="card min-w-0 p-6 md:p-9">
-        <p className="mb-2 text-sm">
-          <Link href="/test-archive" className="text-muted no-underline hover:text-brand-600">Previous Tests</Link> <span className="text-muted">/</span>{' '}
-          {group && <><Link href={`/tools#${group.id}`} className="text-muted no-underline hover:text-brand-600">{group.label}</Link> <span className="text-muted">/</span>{' '}</>}
-          <Link href={`/tools/${tool.slug}`} className="text-muted no-underline hover:text-brand-600">{tool.name}</Link>
-        </p>
+        {/* No breadcrumb to Previous Tests: that list is for admins only (Amit, 2026-12-16). */}
         <h1 className="h-section !text-[clamp(1.75rem,1.3rem+1.8vw,2.375rem)]">{tool.name} result</h1>
 
         <div className="tool-archive-banner" role="status">
@@ -57,7 +52,6 @@ export default async function ToolArchivePage({ params }: Props) {
             </span>
           </p>
           <div className="tool-archive-links">
-            <Link href="/test-archive">All previous tests</Link>
             <Link href={`/tools/${tool.slug}`} className="btn btn-primary">Run a new test</Link>
           </div>
         </div>

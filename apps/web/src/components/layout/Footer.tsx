@@ -17,13 +17,13 @@ export default function Footer() {
           <p className="foot-title">Product</p>
           <Link className="foot-link" href="/features">Features</Link>
           <Link className="foot-link" href="/tools">Tools</Link>
-          <Link className="foot-link" href="/test-archive">Previous Tests</Link>
           <a className="foot-link" href={LOGIN_URL}>Login</a>
         </nav>
         <nav aria-label="Company">
           <p className="foot-title">Company</p>
           <Link className="foot-link" href="/about">About Us</Link>
           <Link className="foot-link" href="/about#contact">Contact Us</Link>
+          <Link className="foot-link" href="/support">Support</Link>
           <Link className="foot-link" href="/privacy-policy">Privacy Policy</Link>
           <Link className="foot-link" href="/terms-of-service">Terms of Use</Link>
         </nav>

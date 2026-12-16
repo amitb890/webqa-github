@@ -15,6 +15,7 @@ import type {
 } from './types.ts';
 
 export type * from './types.ts';
+export { HEALTH_BANDS, healthBand, type HealthBand } from './health.ts';
 
 export const testSettings = settingsJson as unknown as TestSettingsData;
 export const toolGroups = toolsJson as unknown as ToolGroup[];

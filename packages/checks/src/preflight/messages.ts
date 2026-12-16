@@ -2,7 +2,7 @@
 // Drafts, agreed with Amit 2026-11-14: he will review them after the first build. Change wording here only.
 
 export type ReasonCode =
-  | 'invalid-url' | 'unsupported-scheme' | 'private-address'
+  | 'invalid-url' | 'unsupported-scheme' | 'private-address' | 'multiple-urls' | 'email-address' | 'invalid-host' | 'port-not-allowed'
   | 'dns-not-found' | 'dns-failed' | 'connection-refused' | 'connection-reset' | 'unreachable' | 'timeout'
   | 'tls-error' | 'too-large' | 'bad-response'
   | 'redirect-loop' | 'too-many-redirects' | 'redirect-without-location' | 'redirect-not-allowed'
@@ -10,7 +10,7 @@ export type ReasonCode =
   | 'no-content' | 'not-html' | 'empty-page' | 'blocked' | 'login-required'
   | 'cancelled'; // stopped by the caller (URL discovery: the Stop button)
 
-export type WarningCode = 'ssl-invalid' | 'soft-404';
+export type WarningCode = 'ssl-invalid' | 'soft-404' | 'insecure-redirect' | 'meta-refresh' | 'http-fallback';
 
 /** Standard names of status codes, for messages like "returned a 404 (Not Found)". */
 export const STATUS_NAMES: Record<number, string> = {
@@ -82,6 +82,10 @@ export function reasonMessage(code: Exclude<ReasonCode, 'http-status'>, d = ''):
     case 'invalid-url': return 'This is not a valid web address. Please check it and try again.';
     case 'unsupported-scheme': return `Only web pages (http:// or https://) can be tested, not ${d ? d + ':' : 'this kind of'} addresses.`;
     case 'private-address': return 'This address points to a private or internal network and cannot be tested.';
+    case 'multiple-urls': return 'Please enter one URL at a time. To check many pages at once, use one of the free tools.';
+    case 'email-address': return 'This looks like an email address. Please enter the address of a web page, e.g. https://example.com.';
+    case 'invalid-host': return `${d ? `\u201C${d}\u201D` : 'This'} is not a valid domain name. Please check it for typos.`;
+    case 'port-not-allowed': return `Port ${d || 'number'} is not used for web pages, so this address cannot be tested.`;
     case 'dns-not-found': return 'We could not find this domain. Please check the address for typos.';
     case 'dns-failed': return 'We could not look up this domain right now. Please try again in a few minutes.';
     case 'connection-refused': return 'The website refused the connection. Its server may be down.';
@@ -107,6 +111,9 @@ export function reasonMessage(code: Exclude<ReasonCode, 'http-status'>, d = ''):
 export function warningMessage(code: WarningCode, d = ''): string {
   switch (code) {
     case 'ssl-invalid': return `The page was tested, but its SSL certificate is not valid${d ? ': ' + d : ''}. Visitors' browsers will show a security warning.`;
+    case 'insecure-redirect': return 'This URL redirects from a secure (https) address to an insecure (http) one. Browsers mark http pages as "Not secure".';
+    case 'meta-refresh': return `This URL redirects with a meta refresh tag${d ? ` to ${d}` : ''}, which was tested. A server redirect (301) is more reliable for visitors and search engines.`;
+    case 'http-fallback': return 'This website has no working secure (https) version, so its http:// page was tested. Browsers mark http pages as "Not secure".';
     case 'soft-404': return 'The server says this page is fine (200 OK), but the page itself says it was not found. Search engines may treat it as a missing page ("soft 404").';
   }
 }

@@ -1,6 +1,6 @@
 // The results table on /tools/meta-title. Columns follow the prototype's Meta title layout: #, URL, Content and
 // Result always show; Length, Title Equal to H1 ? and Casing show when the visitor ticked those rules.
-import { contentCell, RESULT_LABEL, type RuleLine, type TableDefinition } from './types';
+import { contentCell, redirectedFrom, RESULT_LABEL, urlCell, type RuleLine, type TableDefinition } from './types';
 
 const CASING: Record<string, string> = { title: 'Title case', sentence: 'Sentence case', neither: 'Neither', 'not-applicable': 'Not applicable' };
 type Rules = { maxLength: { on: boolean }; minLength: { on: boolean }; notEqualH1: boolean; casing: { on: boolean } };
@@ -10,7 +10,7 @@ export const metaTitleTable: TableDefinition<Rules, Output> = {
   columns: (T) => [
     { key: 'index', label: '#', cellClass: 'num', numeric: true, value: (_row, ctx) => ctx.rowNumber },
     { key: 'url', label: 'URL', startShare: 0.22, minStartWidth: 160,
-      render: (row) => `<a href="${T.escapeHtml(row.url)}" target="_blank" rel="nofollow noopener">${T.escapeHtml(row.url)}</a>` },
+      render: (row) => urlCell(T, row), value: (row) => row.url },
     { key: 'content', label: 'Content', grow: true, render: (row) => contentCell(T, row),
       value: (row) => [row.content || row.contentNote, ...row.problems].join(' | ') },
     { key: 'length', label: 'Length', optional: true, sortable: true, align: 'center', numeric: true, compact: true,
@@ -38,6 +38,7 @@ export const metaTitleTable: TableDefinition<Rules, Output> = {
     const h1Rule = t.rules.find((x) => x.id === 'not-h1');
     return {
       url: r.url,
+      redirectedFrom: redirectedFrom(r),
       content: t.title || '',
       contentNote: t.title === null ? 'No meta title tag' : 'Empty meta title',
       length: t.title ? t.length : '',

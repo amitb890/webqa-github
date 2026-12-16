@@ -5,6 +5,7 @@ import Script from 'next/script';
 import type { FixDoc } from '@webqa/checks/advice-types';
 import { TABLES } from './tables';
 import type { ToolResult } from './tables/types';
+import { exportUrl } from '@/lib/client/download';
 
 /** What POST /api/tools/:check answers (and what a saved run holds). */
 export type ToolAnswer = { test: string; rules: unknown; results: ToolResult<unknown>[]; archive?: string | null };
@@ -16,7 +17,11 @@ export function renderResults(box: HTMLElement, check: string, answer: ToolAnswe
   box.hidden = false;
   box.replaceChildren(); // a new table each time: the visible columns depend on the rules
   const rows = table.rows(answer.results, answer.rules);
-  window.ToolsTable.create(box, { columns: table.columns(window.ToolsTable), visible: table.visible(answer.rules), data: rows, fileName: `${check}-results` });
+  // The downloads (PDF, Excel, CSV) are built on the server from the saved run, so they need its id (the last part of the
+  // archive address). A run that could not be saved falls back to the table's own CSV / Excel of what it shows.
+  const runId = answer.archive?.split('/').pop();
+  const downloads = runId ? { pdf: exportUrl('tool-runs', runId, 'pdf'), xlsx: exportUrl('tool-runs', runId, 'xlsx'), csv: exportUrl('tool-runs', runId, 'csv') } : undefined;
+  window.ToolsTable.create(box, { columns: table.columns(window.ToolsTable), visible: table.visible(answer.rules), data: rows, fileName: `${check}-results`, downloads });
   box.onclick = (ev) => {
     const btn = (ev.target as Element).closest<HTMLElement>('[data-fix]');
     const row = btn && rows.find((r) => r.url === btn.dataset.fix);

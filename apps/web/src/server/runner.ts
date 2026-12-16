@@ -10,7 +10,7 @@ import 'server-only';
 import { checkTestable, type FetchedPage } from '@webqa/checks/preflight';
 import { getCheck } from '@webqa/checks';
 import { checkNameFor } from '@webqa/config';
-import { claimTest, finishTest, getTest, queuedIds, requeueStale, saveResult, updateTest } from '@webqa/db';
+import { claimTest, domainOf, finishTest, getTest, queuedIds, requeueStale, saveResult, updateTest } from '@webqa/db';
 import { createLimiter } from './limit';
 import { SERVER } from './config';
 
@@ -49,7 +49,7 @@ async function run(id: number, fetched?: FetchedPage) {
         return;
       }
       page = pre.page;
-      await updateTest(id, { finalUrl: page.finalUrl, httpStatus: page.status, warnings: pre.warnings.map((w) => ({ code: w.code, message: w.message })) });
+      await updateTest(id, { url: page.finalUrl, domain: domainOf(page.finalUrl), httpStatus: page.status, warnings: pre.warnings.map((w) => ({ code: w.code, message: w.message })) });
     }
     for (const key of test.testKeys) {
       const checkName = checkNameFor(key);

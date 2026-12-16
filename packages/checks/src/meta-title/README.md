@@ -137,6 +137,20 @@ and Casing, preview = Google-style snippet (title + the page's meta description)
 
 **Tool page row:** URL | Meta title | Length | Casing | Result | Problems (the failed rule lines).
 
+## Downloads (PDF, Excel, CSV)
+`exportData()` in `advice.ts` lists what this test adds to the downloads (analysis report and tool page, built by
+`packages/exports`; see its README). Columns, in order, for the default rules:
+
+| Column | Value | Marked red when |
+|---|---|---|
+| Content | the cleaned title (empty = nothing found) | |
+| Length | characters (a number) | over the maximum / under the minimum |
+| Title equal to H1 | Yes / No | Yes |
+| Casing | Title case / Sentence case / Neither / Not applicable | Neither |
+
+A column is left out when its rule is switched off. The wording (message, test results, criteria, how to fix) is the
+same as on the page, from `present()` and `howToFix()`. The Google preview is drawn in the PDF.
+
 ## 7. Differences from version 1 (`RunTest.php` `title()`, `Helpers.php` casing functions)
 | Version 1 | Version 2 |
 |---|---|

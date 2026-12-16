@@ -3,24 +3,17 @@
 // measured from straight up, -120 (score 0) to +120 (score 100). The needle sweeps from 0 to the score when the
 // dial is first seen, and the number counts up with it; the number and the hub take the colour of the band.
 import { useRef } from 'react';
+import { HEALTH_BANDS as BANDS, healthBand as bandOf } from '@webqa/config';
 import { useAnimateOnce } from './useAnimateOnce';
 
 const CX = 150, CY = 142, R = 92, BAND_W = 58, SWEEP = 240;
-/** Four equal bands, as in version 1. `from` is the lowest score of the band. */
-export const BANDS = [
-  { label: 'POOR', name: 'Poor', from: 0, to: 25, color: '#b23434' },
-  { label: 'AVG', name: 'Average', from: 25, to: 50, color: '#cc6233' },
-  { label: 'GOOD', name: 'Good', from: 50, to: 75, color: '#e9963e' },
-  { label: 'BEST', name: 'Best', from: 75, to: 100, color: '#57b279' },
-];
+// The bands (Poor / Average / Good / Best) are in @webqa/config, shared with the PDF report.
 const angleOf = (value: number) => -SWEEP / 2 + (value / 100) * SWEEP;
 const at = (deg: number, r = R) => [CX + r * Math.sin((deg * Math.PI) / 180), CY - r * Math.cos((deg * Math.PI) / 180)];
 const arc = (from: number, to: number) => {
   const [x1, y1] = at(from), [x2, y2] = at(to);
   return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${R} ${R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
 };
-export const bandOf = (score: number) => [...BANDS].reverse().find((b) => score >= b.from) ?? BANDS[0];
-
 export default function HealthGauge({ score }: { score: number }) {
   const ref = useRef<SVGSVGElement>(null);
   const p = useAnimateOnce(ref, 1800);

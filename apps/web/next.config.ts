@@ -2,7 +2,7 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   // The shared packages are plain TypeScript (packages/*), compiled here with the app.
-  transpilePackages: ['@webqa/checks', '@webqa/config', '@webqa/db', '@webqa/discovery', '@webqa/validation'],
+  transpilePackages: ['@webqa/checks', '@webqa/config', '@webqa/db', '@webqa/discovery', '@webqa/exports', '@webqa/validation'],
   // Database drivers load native / WASM files at run time, so they are not bundled.
   serverExternalPackages: ['@electric-sql/pglite', 'pg'],
   // Same addresses as the live site: no trailing slash.

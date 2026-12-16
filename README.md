@@ -36,6 +36,7 @@ All settings are listed in `.env.example`.
 | `npm run build` / `npm start` | Production build and server |
 | `npm test` | Unit tests of every package (Node's test runner) |
 | `npm run typecheck` | TypeScript check of every package |
+| `npm run preview -w @webqa/exports` | Writes sample PDF / Excel / CSV downloads to `packages/exports/.preview/` to look at |
 | `npm run db:generate` | New migration after changing `packages/db/src/schema.ts` |
 | `npm run db:migrate` | Apply migrations to `DATABASE_URL` |
 | `npm run db:studio` | Browse the database (Drizzle Studio) |
@@ -48,11 +49,12 @@ All settings are listed in `.env.example`.
 | `packages/config/` | **Rules and settings in one place**: tool list, test definitions, test settings and their limits, which tests are live. JSON files, so they can be changed without touching code. |
 | `packages/validation/` | zod schemas for everything the server accepts (URLs, test settings, list queries). Used by the API routes and the forms. |
 | `packages/checks/` | The tests themselves: `preflight/` (can this URL be tested? fetch it once) and one folder per test (`meta-title/`, `meta-description/`, …) with its own README spec. Plain TypeScript, no Next.js. |
+| `packages/exports/` | **PDF, Excel and CSV downloads** of an analysis report and of a tool run. Built from each test's `exportData()`, so every new test is in the downloads automatically. Read its `README.md`. |
 | `packages/discovery/` | URL discovery: finds every HTML page of a site from its sitemaps and links. |
 | `packages/db/` | Tables (`src/schema.ts`), migrations, and the only functions that read or write the database (`src/repositories/`). |
 | `deploy/` + `Dockerfile` | Production set-up for the VPS: Docker Compose with PostgreSQL, migrations and the app. Read `deploy/README.md`. |
 
-How a part depends on another: `web` → `db`, `checks`, `discovery`, `validation` → `config`. Packages never import
+How a part depends on another: `web` → `db`, `checks`, `exports`, `discovery`, `validation` → `config`; `exports` → `checks`, `config`. Packages never import
 from `apps/`.
 
 ### Where to change things
@@ -60,6 +62,7 @@ from `apps/`.
 - A test's rules (lengths, defaults, which options a user can set): `packages/config/src/test-settings.json`.
 - The help text shown next to each test: `packages/config/src/test-definitions.json`.
 - What a test checks and its "How to fix" advice: `packages/checks/src/<test>/` (e.g. `meta-title/advice.ts`).
+- What a test puts in the PDF / Excel / CSV downloads: its `exportData()` in the same `advice.ts`. **A new test must have one** (the registry requires it); nothing else is needed for it to appear in the downloads. How the files look: `packages/exports/src/pdf/theme.ts` and `components.tsx`.
 - Turn a test on or off on the website: `packages/config/src/live-tests.json`.
 - What the server accepts: `packages/validation/src/index.ts`.
 - Limits (concurrency, rate limit): environment variables, see `.env.example` and `apps/web/src/server/config.ts`.
@@ -83,5 +86,5 @@ limit (Redis) once there is more than one app process; a trigram index for the a
 
 - No login. The admin section (`/admin`) shows sample data and is switched off in production
   (`WEBQA_ENABLE_ADMIN`); it must not go live until it has a real login.
-- Contact form, "Was this helpful?" votes and report downloads are not connected yet.
+- Contact form and "Was this helpful?" votes are not connected yet.
 - Some copy is placeholder text and some testimonials are not verified (marked in `apps/web/src/content/`).

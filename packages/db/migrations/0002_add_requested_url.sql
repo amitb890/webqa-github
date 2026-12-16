@@ -1,0 +1,1 @@
+ALTER TABLE "tests" ADD COLUMN "requested_url" text;

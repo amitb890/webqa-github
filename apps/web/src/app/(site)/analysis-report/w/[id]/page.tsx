@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({
     path: `/analysis-report/w/${(await params).id}`,
     title: test ? `Test report for ${test.url} | Webqa` : 'Test report | Webqa',
-    description: 'The result of a Webqa test: passed, failed and warning checks, the health score and the action items.',
+    description: 'The result of a Webqa test: passed, failed and warning checks, the health score and the issues to fix.',
     noindex: true,
   });
 }

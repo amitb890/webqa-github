@@ -22,17 +22,18 @@ export default function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <Img src="home/w.png" alt="" width={420} eager className="pointer-events-none absolute left-1/2 top-[58%] w-[22rem] -translate-x-1/2 opacity-70 md:w-[26rem]" />
-        <div className="container-x relative pb-28 pt-14 text-center md:pb-36 md:pt-20">
+      <section>
+        <div className="container-x pb-10 pt-14 text-center md:pb-14 md:pt-20">
           {/* Screen readers get one steady sentence; the changing words are for the eye only. */}
-          <h1 className="h-display mx-auto max-w-3xl" aria-label={`Test Your Website for ${heroWords.slice(0, -1).join(', ')} and ${heroWords.at(-1)}`}>
+          <h1 className="h-display mx-auto max-w-4xl lg:text-[4rem]" aria-label={`Test Your Website for ${heroWords.slice(0, -1).join(', ')} and ${heroWords.at(-1)}`}>
             <span aria-hidden="true">Test Your Website for</span>
             <span className="text-brand-600" aria-hidden="true"><TypingText words={heroWords} /></span>
           </h1>
-          <p className="lead mx-auto mt-5 max-w-2xl">Test a webpage for Technical SEO, HTML Code, Pagespeed, Performance, Mobile friendliness best practices and standards.</p>
-          <AuditForm inputId="hero-url" variant="hero" source="home" placeholder="Enter a URL to conduct a test" className="mx-auto mt-9 max-w-2xl" />
+          <p className="lead mx-auto mt-6 max-w-2xl">Test a webpage for Technical SEO, HTML Code, Pagespeed, Performance, Mobile friendliness best practices and standards.</p>
+          <AuditForm inputId="hero-url" variant="hero" source="home" placeholder="Enter a URL to conduct a test" className="mx-auto mt-10 max-w-[52rem] md:mt-14" />
           <TestSettings />
+          {/* As in the version 1 design: the W sits whole in its own space under the form, not behind it. */}
+          <Img src="home/w.png" alt="" width={420} eager className="pointer-events-none mx-auto mt-4 w-60 select-none md:mt-2 md:w-[22rem]" />
         </div>
       </section>
 
@@ -61,7 +62,7 @@ export default function HomePage() {
       <section className="section pt-0">
         <div className="container-x">
           <h2 className="text-center text-xl">Learn more about WebQA. Watch the video</h2>
-          <VideoPoster src="/media/webqa-explainer.mp4">
+          <VideoPoster src="/media/webqa-explainer.mp4" ctaHref={SIGNUP_URL}>
             <Img src="home/learnMore_thumbnail.png" alt="" sizes="(min-width: 60rem) 56rem, 100vw" className="h-full w-full object-cover" />
           </VideoPoster>
         </div>
@@ -113,9 +114,11 @@ export default function HomePage() {
             </div>
             <div>
               {problems.map((p, i) => (
-                <div key={p.id} data-panel={p.id} role="tabpanel" hidden={i !== 0} className="card p-3 md:p-5">
-                  <Img src={p.image} alt={`${p.label} in the WebQA app`} sizes="(min-width: 64rem) 44rem, 100vw" className="h-auto w-full rounded-lg" zoomable />
-                  <p className="px-2 pb-1 pt-4"><Link href={p.href} className="link-arrow">Learn more about {p.label}</Link></p>
+                <div key={p.id} data-panel={p.id} role="tabpanel" hidden={i !== 0}>
+                  {/* Just the screenshot, no card around it: the picture is cropped to the screenshot itself, so its top
+                      lines up with the first tab and the link lines up with its left edge. */}
+                  <Img src={p.image} alt={`${p.label} in the WebQA app`} sizes="(min-width: 64rem) 44rem, 100vw" className="h-auto w-full rounded-xl border border-line bg-white p-2 shadow-card md:p-3" zoomable />
+                  <p className="mt-5 text-left"><Link href={p.href} className="link-arrow">Learn more about {p.label}</Link></p>
                 </div>
               ))}
             </div>
@@ -162,7 +165,8 @@ export default function HomePage() {
                   <a href={SIGNUP_URL} className="btn btn-primary">Sign Up for Free</a>
                 </div>
               </div>
-              <div className={`px-6 pt-6 md:px-8 md:pt-8 ${c.bg}`}>
+              {/* Same blue as the background inside the screenshots, so picture and panel read as one. */}
+              <div className="flex items-end bg-[#3a7cec] px-6 pt-6 md:px-8 md:pt-8">
                 <Img src={c.image} alt={`${c.title} settings in WebQA`} sizes="(min-width: 48rem) 36rem, 100vw" className="h-auto w-full rounded-t-xl" zoomable />
               </div>
             </div>

@@ -122,3 +122,24 @@ export function isLoginRedirect(startUrl: URL, finalUrl: URL, html: string): boo
   const shortPage = visibleText(html).length < 1500;
   return looksLikeLogin || (hasPassword && shortPage && finalUrl.pathname !== startUrl.pathname);
 }
+
+/**
+ * The address a page sends the visitor to with <meta http-equiv="refresh" content="N; url=...">, when it does
+ * so within 5 seconds (a longer wait is a page with a countdown, which is tested as it is). Meta tags inside
+ * <noscript> are ignored: those are fallbacks for visitors without JavaScript, not redirects.
+ */
+export function metaRefreshTarget(contentType: string, body: Buffer): string | null {
+  if (!htmlKind(contentType, body).html) return null;
+  const html = decodeHtml(body.subarray(0, 64 * 1024), contentType).replace(/<noscript[\s\S]*?<\/noscript>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
+  for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
+    if (!/http-equiv\s*=\s*["']?\s*refresh\b/i.test(tag)) continue;
+    const content = tag.match(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+    const value = (content?.[1] ?? content?.[2] ?? content?.[3] ?? '').trim();
+    const m = value.match(/^(\d+(?:\.\d+)?)?\s*[;,]?\s*(?:url\s*=\s*)?(.*)$/i);
+    if (!m) continue;
+    const delay = m[1] === undefined ? 0 : Number(m[1]);
+    const target = m[2].trim().replace(/^(["'])(.*)\1$/, '$2').trim();
+    if (target && delay <= 5) return target.replace(/&amp;/g, '&');
+  }
+  return null;
+}

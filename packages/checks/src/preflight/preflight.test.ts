@@ -54,6 +54,18 @@ const routes: Record<string, Handler> = {
   '/big': (_q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(html('Big', 'x'.repeat(5000))); },
   '/latin1': (_q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=iso-8859-1' }); r.end(Buffer.from(html('Café'), 'latin1')); },
   '/hang': () => { /* never answers */ },
+  // Meta refresh redirects
+  '/meta-refresh': (_q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end('<html><head><meta http-equiv="refresh" content="0; url=/ok"></head><body></body></html>'); },
+  '/meta-refresh-quoted': (_q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(`<html><head><META HTTP-EQUIV='Refresh' CONTENT="3;URL='/ok'"></head><body>Moving…</body></html>`); },
+  '/meta-refresh-slow': (_q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(html('Countdown', '<meta http-equiv="refresh" content="30; url=/ok">')); },
+  '/meta-refresh-noscript': (_q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(html('App', '<noscript><meta http-equiv="refresh" content="0; url=/no-js"></noscript>')); },
+  '/meta-refresh-self': (_q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(html('Live scores', '<meta http-equiv="refresh" content="5">')); },
+  '/meta-loop-a': (_q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end('<meta http-equiv="refresh" content="0;url=/meta-loop-b">'); },
+  '/meta-loop-b': (_q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end('<meta http-equiv="refresh" content="0;url=/meta-loop-a">'); },
+  '/meta-to-404': (_q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end('<meta http-equiv="refresh" content="0;url=/404">'); },
+  '/meta-to-private': (_q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end('<meta http-equiv="refresh" content="0;url=http://169.254.169.254/">'); },
+  // https page redirecting to an http one (served by the secure server, pointing at the plain one)
+  '/to-http': (_q, r) => { r.writeHead(301, { location: `${base}/ok` }); r.end(); },
 };
 for (let i = 1; i <= 12; i++) routes[`/chain/${i}`] = (_q, r) => { r.writeHead(302, { location: i === 1 ? '/ok' : `/chain/${i - 1}` }); r.end(); };
 
@@ -230,4 +242,106 @@ test('connection refused', async () => {
 test('a domain that does not exist', async () => {
   const r = notTestable(await checkTestable('https://no-such-site.webqa-test.invalid/', { retryDelayMs: 10 }));
   assert.ok(r.reason === 'dns-not-found' || r.reason === 'dns-failed', r.reason);
+});
+
+// ---- what the visitor types: tidying and refusing (no network) ----
+test('addresses: typos in the scheme are repaired', () => {
+  for (const input of ['https//example.com/x', 'https:/example.com/x', 'https:///example.com/x', 'https;//example.com/x', 'htps://example.com/x', 'HTTPS://example.com/x', 'https://https://example.com/x']) {
+    const n = normaliseUrl(input);
+    assert.ok('url' in n && n.url.href === 'https://example.com/x', `${input} -> ${'url' in n ? n.url.href : n.problem}`);
+  }
+  for (const input of ['http//example.com/x', 'htp://example.com/x', 'http:/example.com/x']) {
+    const n = normaliseUrl(input);
+    assert.ok('url' in n && n.url.href === 'http://example.com/x', `${input} -> ${'url' in n ? n.url.href : n.problem}`);
+  }
+});
+test('addresses: copy-paste leftovers are removed', () => {
+  for (const input of ['"example.com"', "'example.com'", '<https://example.com>', '(example.com)', '\u201Cexample.com\u201D', '"example.com",', 'example.com;', '\u200Bexample.com\uFEFF', '  example.com  ', '\texample.com\n', 'exam\u00ADple.com']) {
+    const n = normaliseUrl(input);
+    assert.ok('url' in n && n.url.href === 'https://example.com/', `${JSON.stringify(input)} -> ${'url' in n ? n.url.href : n.problem}`);
+  }
+});
+test('addresses: whether a scheme was typed is known (for the http fallback)', () => {
+  const a = normaliseUrl('example.com'); const b = normaliseUrl('https://example.com'); const c = normaliseUrl('http://example.com');
+  assert.ok('url' in a && a.typedScheme === false);
+  assert.ok('url' in b && b.typedScheme === true);
+  assert.ok('url' in c && c.typedScheme === true && c.url.protocol === 'http:');
+});
+test('addresses: several URLs, emails, bad domains and mail/SSH ports are refused with their own reason', () => {
+  for (const [input, reason] of [
+    ['example.com example.org', 'multiple-urls'], ['https://a.com\nhttps://b.com', 'multiple-urls'], ['www.a.com, www.b.com', 'multiple-urls'],
+    ['info@example.com', 'email-address'], ['first.last@sub.example.co.uk', 'email-address'],
+    ['exa_mple..com', 'invalid-host'], ['-example.com', 'invalid-host'], ['example-.com', 'invalid-host'], ['example.c0m', 'invalid-host'],
+    ['example.c', 'invalid-host'], [`${'a'.repeat(64)}.com`, 'invalid-host'], [`${'abcdefghij.'.repeat(24)}com`, 'invalid-host'], ['exa$mple.com', 'invalid-host'],
+    ['example.com:25', 'port-not-allowed'], ['http://example.com:22/', 'port-not-allowed'], ['https://example.com:6667', 'port-not-allowed'],
+    ['mailto:info@example.com', 'unsupported-scheme'], ['file:///etc/passwd', 'unsupported-scheme'], ['data:text/html,hi', 'unsupported-scheme'],
+  ] as const) {
+    const n = normaliseUrl(input);
+    assert.ok('problem' in n && n.problem === reason, `${JSON.stringify(input)} -> ${'problem' in n ? n.problem : n.url.href}`);
+  }
+});
+test('addresses: real-world addresses that must stay accepted', () => {
+  for (const [input, href] of [
+    ['münchen.de', 'https://xn--mnchen-3ya.de/'], ['my_sub.example.com', 'https://my_sub.example.com/'], ['example.com.', 'https://example.com./'],
+    ['example.co.uk/a b', 'https://example.co.uk/a%20b'], ['shop.example.com/page?x=1&y=2', 'https://shop.example.com/page?x=1&y=2'],
+    ['example.com:8443/x', 'https://example.com:8443/x'], ['example.photography', 'https://example.photography/'], ['xn--80ak6aa92e.com', 'https://xn--80ak6aa92e.com/'],
+    ['8.8.8.8', 'https://8.8.8.8/'], ['www.example.com', 'https://www.example.com/'],
+  ] as const) {
+    const n = normaliseUrl(input);
+    assert.ok('url' in n && n.url.href === href, `${input} -> ${'url' in n ? n.url.href : n.problem}`);
+  }
+});
+test('the visitor sees a message for each new reason', async () => {
+  assert.match(notTestable(await checkTestable('a.com b.com', opts)).message, /one URL at a time/);
+  assert.match(notTestable(await checkTestable('info@example.com', opts)).message, /email address/);
+  assert.match(notTestable(await checkTestable('example.c0m', opts)).message, /example\.c0m.*not a valid domain/);
+  assert.match(notTestable(await checkTestable('example.com:25', opts)).message, /Port 25/);
+});
+
+// ---- redirects: the page tested is the one the URL ends up on ----
+test('after an HTTP redirect the final page is tested and both addresses are kept', async () => {
+  const r = testable(await run('/redirect'));
+  assert.equal(r.page.requestedUrl, `${base}/redirect`);
+  assert.equal(r.page.finalUrl, `${base}/ok`);
+  assert.match(r.page.html, /Fine page/);
+});
+test('meta refresh redirects are followed (0 to 5 seconds), with a warning', async () => {
+  for (const path of ['/meta-refresh', '/meta-refresh-quoted']) {
+    const r = testable(await run(path));
+    assert.equal(r.page.finalUrl, `${base}/ok`, path);
+    assert.equal(r.page.redirects.length, 1);
+    assert.equal(r.page.redirects[0].via, 'meta-refresh');
+    assert.ok(r.warnings.some((w) => w.code === 'meta-refresh'), path);
+  }
+});
+test('meta refresh that is not a redirect: slow countdown, noscript fallback, self reload', async () => {
+  for (const path of ['/meta-refresh-slow', '/meta-refresh-noscript', '/meta-refresh-self']) {
+    const r = testable(await run(path));
+    assert.equal(r.page.finalUrl, `${base}${path}`, path);
+    assert.equal(r.page.redirects.length, 0, path);
+  }
+});
+test('meta refresh redirects get the same safety checks as HTTP ones', async () => {
+  assert.equal(notTestable(await run('/meta-loop-a')).reason, 'redirect-loop');
+  const r = notTestable(await run('/meta-to-404'));
+  assert.equal(r.reason, 'http-status');
+  assert.match(r.message, /redirects to .*\/404.*404/);
+  assert.equal(notTestable(await checkTestable(`${base}/meta-to-private`, { ...opts, allowPrivate: false })).reason, 'private-address');
+});
+test('https -> http redirect is tested with an insecure-redirect warning', async () => {
+  const r = testable(await checkTestable(`${secureBase}/to-http`, opts));
+  assert.equal(r.page.finalUrl, `${base}/ok`);
+  assert.ok(r.warnings.some((w) => w.code === 'insecure-redirect'));
+});
+test('no scheme typed and no https: the http:// page is tested, with a warning', async () => {
+  const host = base.replace('http://', ''); // 127.0.0.1:port, a plain http server: https fails there
+  const r = testable(await checkTestable(`${host}/ok`, opts));
+  assert.equal(r.page.requestedUrl, `${base}/ok`);
+  assert.equal(r.page.finalUrl, `${base}/ok`);
+  assert.equal(r.page.certificateValid, null);
+  assert.ok(r.warnings.some((w) => w.code === 'http-fallback'));
+});
+test('https:// typed explicitly: no fallback to http', async () => {
+  const host = base.replace('http://', '');
+  assert.equal(notTestable(await checkTestable(`https://${host}/ok`, opts)).reason, 'tls-error');
 });

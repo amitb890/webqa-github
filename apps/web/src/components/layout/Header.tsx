@@ -55,7 +55,6 @@ export default function Header() {
           </div>
           <NavLink href="/about">About</NavLink>
           <NavLink href="/articles" match="section">Articles</NavLink>
-          <NavLink href="/support" match="section">Support</NavLink>
         </nav>
 
         <div className="ml-auto hidden items-center gap-2 lg:flex">
@@ -84,7 +83,6 @@ export default function Header() {
             <p className="mobile-label">Company</p>
             <Link href="/about" className="mobile-link">About</Link>
             <Link href="/articles" className="mobile-link">Articles</Link>
-            <Link href="/support" className="mobile-link">Support</Link>
             <div className="mt-5 grid grid-cols-2 gap-3">
               <a href={LOGIN_URL} className="btn btn-outline">Login</a>
               <a href={SIGNUP_URL} className="btn btn-primary">Sign up free</a>

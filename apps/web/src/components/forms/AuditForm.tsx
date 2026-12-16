@@ -23,11 +23,11 @@ type Props = {
 type StartResponse = { testable: true; id: number } | { testable: false; message: string };
 
 const FORM_CLASS: Record<Variant, string> = {
-  hero: 'audit-form flex items-center gap-2 rounded-full border border-line bg-white p-2 shadow-card focus-within:border-brand-500',
+  hero: 'audit-form flex items-center gap-2 rounded-full border border-line bg-white p-2 shadow-card md:p-2.5 focus-within:border-brand-500',
   compact: 'audit-form flex items-center gap-2 rounded-full border border-line bg-page p-1.5 focus-within:border-brand-500',
 };
 const INPUT_CLASS: Record<Variant, string> = {
-  hero: 'min-w-0 flex-1 bg-transparent px-4 text-ink outline-none placeholder:text-muted',
+  hero: 'min-w-0 flex-1 bg-transparent px-4 text-ink md:px-7 md:text-[1.0625rem] outline-none placeholder:text-muted',
   compact: 'min-w-0 flex-1 bg-transparent px-3 text-[0.9375rem] text-ink outline-none placeholder:text-muted',
 };
 
@@ -90,7 +90,7 @@ export default function AuditForm({ inputId, placeholder = 'Enter your website u
           className={INPUT_CLASS[variant]}
           onInput={(e) => { if (e.currentTarget.value.trim() && error) setError(''); }}
         />
-        <button className={variant === 'hero' ? 'btn btn-primary' : 'btn btn-primary btn-sm'} type="submit" disabled={busy}>
+        <button className={variant === 'hero' ? 'btn btn-primary md:min-h-12 md:px-7 md:text-[1.0625rem]' : 'btn btn-primary btn-sm'} type="submit" disabled={busy}>
           {busy ? 'Checking…' : 'Test Now'}
         </button>
       </form>
