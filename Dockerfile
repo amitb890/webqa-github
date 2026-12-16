@@ -19,6 +19,9 @@ COPY . .
 # The public address is built into the pages (canonical links, Open Graph).
 ARG NEXT_PUBLIC_SITE_URL=https://webqa.co
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
+# 1 on a test address (new.webqa.co): every page is sent with "X-Robots-Tag: noindex" (see apps/web/next.config.ts).
+ARG WEBQA_NOINDEX=
+ENV WEBQA_NOINDEX=$WEBQA_NOINDEX
 RUN npm run build
 
 FROM node:22.24-bookworm-slim

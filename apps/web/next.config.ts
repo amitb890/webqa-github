@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        // A test address (WEBQA_NOINDEX=1, set at build time): keep every page out of search results
+        ...(process.env.WEBQA_NOINDEX === '1' ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] : []),
       ],
     }];
   },

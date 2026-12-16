@@ -27,7 +27,7 @@ services:
 
   # Applies database migrations, then exits. The app starts only after it succeeds.
   migrate:
-    build: { context: .., args: { NEXT_PUBLIC_SITE_URL: "${SITE_URL:-https://webqa.co}" } }
+    build: { context: .., args: { NEXT_PUBLIC_SITE_URL: "${SITE_URL:-https://webqa.co}", WEBQA_NOINDEX: "${WEBQA_NOINDEX:-}" } }
     image: webqa-web
     environment:
       DATABASE_URL: postgres://webqa:${POSTGRES_PASSWORD}@postgres:5432/webqa

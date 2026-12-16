@@ -40,6 +40,13 @@ What runs on the server (`docker-compose.yml` in this folder):
    The proxy must **append** the visitor's address to `X-Forwarded-For` (both examples do): the rate limit uses
    the last entry.
 
+## Test address: new.webqa.co (agreed 2026-12-16)
+
+Version 2 runs at https://new.webqa.co while version 1 stays on webqa.co. In `production.env` set
+`SITE_URL=https://new.webqa.co` and `WEBQA_NOINDEX=1` (every page is sent with `X-Robots-Tag: noindex`, so the copy
+does not compete with webqa.co in search results). DNS: an `A` record `new` -> `187.124.242.60`. When version 2 takes
+over webqa.co: set `SITE_URL=https://webqa.co`, empty `WEBQA_NOINDEX`, rebuild.
+
 ## Every later deploy
 
 ```bash
