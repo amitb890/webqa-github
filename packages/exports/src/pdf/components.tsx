@@ -196,7 +196,8 @@ export function Footer({ left, site }: { left: string; site: string }) {
         {'  ·  '}{pdfText(left, 100)}
       </T>
       <View style={{ width: 90, height: 11 }}>
-        <T style={{ fontSize: FONT_SIZE.tiny + 0.5, color: COLOR.muted, textAlign: 'right', lineHeight: 1.2 }} render={({ pageNumber, totalPages }: { pageNumber: number; totalPages: number }) => `Page ${pageNumber} of ${totalPages}`} />
+        {/* A plain Text without lineHeight: react-pdf 4.9 silently drops a `render` text that has one (T sets 1.45). */}
+        <Text style={{ fontFamily: FONT_STACK, fontSize: FONT_SIZE.tiny + 0.5, color: COLOR.muted, textAlign: 'right' }} render={({ pageNumber, totalPages }: { pageNumber: number; totalPages: number }) => `Page ${pageNumber} of ${totalPages}`} />
       </View>
     </View>
   );

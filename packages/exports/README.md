@@ -18,7 +18,7 @@ Built 2026-12-15. Turns a result into a **PDF**, an **Excel (.xlsx)** file or a 
 
 | Format | Contents |
 |---|---|
-| PDF (A4, portrait) | Page 1: logo, site, health dial (the same bands as the page), counts, "Needs your attention", all tests by category with links. Then one card per test: what was found, Google preview (title/description tests), test results, chosen acceptance criteria, how to fix. Last: action items as a checklist. Header on pages 2+, footer with page X of Y, clickable links. |
+| PDF (A4, portrait) | Amit's design (`Design/pdf-report/sample.pdf`, 2026-12-17). Page 1: cover (title, tested URL, date, link to the online report, "Prepared by" + logo). Page 2: summary (URL, date, a short text summary, one "Test results" table per category). Then one page per test: a light blue band with its name and result, the main finding, the Google preview (title/description tests), one rules table (rule, what we check, what we found, result), how to fix. Last: "About this report". Footer on every page but the cover: report name, page number, site and date. |
 | Excel | Sheets **Summary** (score, counts, categories), **Results** (one row per test, frozen header, filters, status colours), **Action items**, **Criteria**, plus one extra sheet for each list-shaped finding a test provides. Print-ready (landscape, repeated header row). |
 | CSV | The **Results** sheet, exactly (same columns, same rows), then any list-shaped findings below it, each under its own heading. UTF-8 with BOM so Excel reads accents and Arabic. |
 
@@ -163,6 +163,8 @@ Japanese. They run through the real checks, so a new check shows up in them.
 * `@react-pdf/renderer` 4.9: a fixed footer whose `render` text ("Page X of Y") sits in an auto-sized view crashes
   ("unsupported number") on documents of about six pages. `Footer` in `components.tsx` gives the boxes fixed
   sizes. `downloads.test.ts` renders a 700-URL run to catch a regression.
+* A `render` text (the page number) with a `lineHeight` is silently not drawn. Keep `lineHeight` off it (`Footer` in
+  `components.tsx` and in `pdf/analysis.tsx`). Before 2026-12-19 this hid "Page X of Y" in every PDF.
 * A zero-width space is **not** a line-break point in react-pdf. Long URLs wrap through the hyphenation callback in
   `pdf/fonts.ts` (breaks after `/ ? & = # - _ .` without adding a hyphen).
 * A card (`CheckCard`) is kept whole on one page; only a card with a list table may split. A category title is bound to
@@ -183,6 +185,7 @@ Japanese. They run through the real checks, so a new check shows up in them.
 
 | File | Role |
 |---|---|
+| `packages/checks/src/*/advice.ts` | `present()` also returns `rows` (the PDF's rules table) and `summary` (the line in the PDF's summary table). Optional: without them the PDF builds the table from the "Test results" lines. |
 | `apps/web/src/lib/report.ts` | `ReportRow.exportData` (what the analysis report passes in) |
 | `apps/web/src/server/exports.ts` | shared route logic: format check, rate limit, concurrency, headers |
 | `apps/web/src/app/api/tests/[id]/export/route.ts` | analysis report download |

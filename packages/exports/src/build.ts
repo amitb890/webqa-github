@@ -18,6 +18,9 @@ export function exportCheck(key: string, label: string, p: Presentation, data: E
     criteria: p.criteria.map((c) => ({ name: c.name, value: c.value, ...(c.note ? { note: c.note } : {}), ...(c.off ? { off: true } : {}) })),
     actions: p.actions,
     tables: data.tables ?? [],
+    // A check without its own rules table gets one row per "Test results" line.
+    rows: p.rows ?? p.lines.map((l) => ({ rule: '', check: '', found: l.text, status: l.status })),
+    summary: p.summary ?? p.message,
     ...(p.snippet ? { preview: { title: p.snippet.title, description: p.snippet.description, siteName: p.snippet.siteName } } : {}),
   };
 }

@@ -43,7 +43,7 @@ function Copy({ text, note, code }: { text: string; note?: string; code?: boolea
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d={done ? 'm5 12.5 4.5 4.5L19 7.5' : 'M9 9h10v10H9zM5 15V5h10'} />
           </svg>
-          <span aria-live="polite">{done ? 'Copied' : 'Copy'}</span>
+          <span className={done ? undefined : 'sr-only'} aria-live="polite">{done ? 'Copied' : 'Copy'}</span>
         </button>
       </div>
       {note && <p className="cm-help">{note}</p>}
@@ -51,50 +51,20 @@ function Copy({ text, note, code }: { text: string; note?: string; code?: boolea
   );
 }
 
-/** The current text with its length against the limits; characters past the maximum are marked. */
-function Current({ label, text, length, max, min }: { label: string; text: string; length: number; max?: number; min?: number }) {
-  const chars = [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].map((x) => x.segment);
-  const over = max !== undefined && length > max;
-  const under = min !== undefined && length < min;
-  const scale = Math.max(length, max ?? 0, min ?? 0) * 1.1 || 1;
+const CHECK_ICON: Record<string, string> = { pass: 'm5 12.5 4.5 4.5L19 7.5', fail: 'M7 7l10 10M17 7 7 17', warn: 'M12 7v6M12 17h.01', 'not-checked': 'M7 12h10' };
+
+/** The video at the end of the window. It never starts by itself, and only loads when it is scrolled near. */
+function Video({ v, heading }: { v: FixVideo; heading?: string }) {
   return (
     <section className="cm-section">
-      <h3>{label}</h3>
-      <p className="cm-current">
-        {over ? <>{chars.slice(0, max).join('')}<mark title={`Past the ${max}-character limit`}>{chars.slice(max).join('')}</mark></> : text}
-      </p>
-      {(max !== undefined || min !== undefined) && (
-        <div className={`cm-meter${over || under ? ' is-bad' : ''}`}>
-          <div className="cm-meter-bar" aria-hidden="true">
-            <span className="cm-meter-fill" style={{ width: `${Math.min(100, (length / scale) * 100)}%` }} />
-            {min !== undefined && <span className="cm-meter-mark" style={{ left: `${(min / scale) * 100}%` }} />}
-            {max !== undefined && <span className="cm-meter-mark" style={{ left: `${(max / scale) * 100}%` }} />}
-          </div>
-          <p className="cm-meter-text">
-            <b>{length} characters</b>
-            {min !== undefined && max !== undefined ? ` (aim for ${min} to ${max})` : max !== undefined ? ` (maximum ${max})` : ` (minimum ${min})`}
-          </p>
-        </div>
-      )}
+      {heading && <h3>{heading}</h3>}
+      <div className="cm-video-frame">
+        <iframe src={`https://www.youtube-nocookie.com/embed/${v.youtubeId}?rel=0`} title={v.title} loading="lazy"
+          allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
+      </div>
     </section>
   );
 }
-
-const CHECK_ICON: Record<string, string> = { pass: 'm5 12.5 4.5 4.5L19 7.5', fail: 'M7 7l10 10M17 7 7 17', warn: 'M12 7v6M12 17h.01', 'not-checked': 'M7 12h10' };
-
-/**
- * The video ("Watch the video"). The YouTube player (youtube-nocookie.com) only loads once the visitor has chosen to
- * watch: picking the Watch tab starts it, as that click is the visitor asking for it.
- */
-function Video({ v }: { v: FixVideo }) {
-  return (
-    <div className="cm-video-frame">
-      <iframe src={`https://www.youtube-nocookie.com/embed/${v.youtubeId}?autoplay=1&rel=0`} title={v.title}
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
-    </div>
-  );
-}
-
 
 function Node({ n }: { n: FixNode }) {
   switch (n.t) {
@@ -132,7 +102,7 @@ function Node({ n }: { n: FixNode }) {
     case 'chips': return <p className="cm-chips">{n.items.map((w, i) => <span key={i}>{w}</span>)}</p>;
     case 'link': return <a href={n.href} target="_blank" rel="noopener">{n.text}</a>;
     case 'copy': return <Copy text={n.text} note={n.note} code={n.code} />;
-    case 'current': return <Current {...n} />;
+    case 'current': return <section className="cm-section"><h3>{n.label}</h3><p className="cm-current">{n.text}</p></section>;
     case 'checklist':
       return (
         <ul className="cm-checklist">
@@ -164,18 +134,8 @@ function Node({ n }: { n: FixNode }) {
   }
 }
 
-const ICON = {
-  read: 'M4 5h7a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4zM20 5h-7a3 3 0 0 0-3 3v11a2 2 0 0 1 2-2h8z',
-  watch: 'M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5zM10 9v6l5-3z',
-};
-
 export default function FixDialog({ doc, onClose }: { doc: FixDoc; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const body = useRef<HTMLDivElement>(null);
-  // "Read the steps" or "Watch the video": a switch at the top, so the video is seen before the long list.
-  const [mode, setMode] = useState<'read' | 'watch'>('read');
-  const steps = doc.nodes.reduce((n, x) => n + (x.t === 'steps' ? x.items.length : x.t === 'section' ? x.children.reduce((m, c) => m + (c.t === 'steps' ? c.items.length : 0), 0) : 0), 0);
-  const choose = (m: 'read' | 'watch') => { setMode(m); body.current?.scrollTo({ top: 0 }); };
   useEffect(() => {
     const d = ref.current!;
     d.showModal();
@@ -185,50 +145,15 @@ export default function FixDialog({ doc, onClose }: { doc: FixDoc; onClose: () =
   return (
     <dialog ref={ref} className="cm" aria-labelledby="cm-heading" onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
       <div className="cm-head">
-        <div>
-          <h2 id="cm-heading">{doc.heading}</h2>
-          {doc.lead && <p className="cm-lead">{doc.lead}</p>}
-        </div>
+        <h2 id="cm-heading">{doc.heading}</h2>
         <button type="button" className="cm-close" aria-label="Close" onClick={() => ref.current?.close()}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
         </button>
       </div>
-      {doc.video && (
-        <div className="cm-mode" role="tablist" aria-label="How to see the fix">
-          {(['read', 'watch'] as const).map((m) => (
-            <button key={m} type="button" role="tab" id={`cm-tab-${m}`} aria-selected={mode === m} aria-controls="cm-panel" onClick={() => choose(m)}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON[m]} /></svg>
-              <span>{m === 'read' ? 'Read' : 'Watch'} <span className="cm-the">the </span>{m === 'read' ? 'steps' : 'video'}</span>
-              {m === 'read' && steps > 0 && <small>{steps} {steps === 1 ? 'step' : 'steps'}</small>}
-            </button>
-          ))}
-        </div>
-      )}
-      <div className="cm-body" ref={body} role={doc.video ? 'tabpanel' : undefined} id="cm-panel" aria-labelledby={doc.video ? `cm-tab-${mode}` : undefined}>
-        {mode === 'read' || !doc.video ? (
-          <>
-            {doc.nodes.map((n, i) => <Node key={i} n={n} />)}
-            {doc.video && (
-              <button type="button" className="cm-watch-hint" onClick={() => choose('watch')}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON.watch} /></svg>
-                Prefer to watch? See the video instead
-              </button>
-            )}
-          </>
-        ) : (
-          <div className="cm-watch">
-            <Video v={doc.video} />
-            <p className="cm-help">{doc.video.title}</p>
-            <button type="button" className="cm-watch-hint" onClick={() => choose('read')}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON.read} /></svg>
-              Back to the steps for this page
-            </button>
-          </div>
-        )}
-      </div>
-      <div className="cm-foot">
-        <p>Fixed it? Test the page again to check.</p>
-        <button type="button" className="btn btn-primary" onClick={() => ref.current?.close()}>Done</button>
+      <div className="cm-body">
+        {doc.lead && <p className="cm-lead">{doc.lead}</p>}
+        {doc.nodes.map((n, i) => <Node key={i} n={n} />)}
+        {doc.video && <Video v={doc.video} heading={doc.videoHeading} />}
       </div>
     </dialog>
   );

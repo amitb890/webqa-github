@@ -6,7 +6,7 @@ import type { MetaTitleResult, MetaTitleRules } from './meta-title.ts';
 import type { SiteInfo } from '../shared/site-info.ts';
 import { rewritten, casingNodes } from '../shared/casing-advice.ts';
 import { FIX_VIDEO } from '../shared/fix-help.ts';
-import { inWords, len, type Criterion, type ExportData, type ExportField, type FixDoc, type FixNode, type Presentation } from '../shared/advice-types.ts';
+import { inWords, len, type Criterion, type ExportData, type ExportField, type FixDoc, type FixNode, type Presentation, type RuleRow } from '../shared/advice-types.ts';
 
 /** What the meta-title check stores: the test's result, the page's description (for the preview) and its site info. */
 export type MetaTitleOutput = MetaTitleResult & SiteInfo & { description: string };
@@ -120,7 +120,43 @@ export function present(t: MetaTitleOutput, rules: MetaTitleRules): Presentation
     snippet: { title: t.title, description: t.description || null, siteName: t.siteName, favicon: t.favicon },
     actions: actionItems(t, rules),
     hasFix: t.status !== 'pass',
+    rows: ruleRows(t, rules),
+    summary: summaryLine(t),
   };
+}
+
+const NOT_CHECKED = 'Not checked';
+
+/** The PDF rules table: what each rule checks (the criteria's wording) and what was found, in a few words. */
+export function ruleRows(t: MetaTitleOutput, rules: MetaTitleRules): RuleRow[] {
+  const check = Object.fromEntries(criteria(rules).map((c) => [c.icon, c.value]));
+  const found = (id: string): string => {
+    const r = t.rules.find((x) => x.id === id);
+    if (!r || r.status === 'not-checked') return NOT_CHECKED;
+    if (id === 'present') return r.status === 'pass' ? 'The tag exists' : t.title === null ? 'No tag' : 'The tag is empty';
+    if (id === 'max-length' || id === 'min-length') return `${t.length} characters`;
+    if (id === 'not-h1') return !t.h1s?.length ? 'No H1 heading' : r.status === 'pass' ? 'Different' : 'The same';
+    if (id === 'casing') return t.casing ? CASING_NAME[t.casing] ?? NOT_CHECKED : NOT_CHECKED;
+    return r.text;
+  };
+  const name: Record<string, [string, string]> = {
+    present: ['Meta title tag', 'tag'], 'max-length': ['Maximum length', 'max'], 'min-length': ['Minimum length', 'min'],
+    'not-h1': ['H1 heading', 'h1'], casing: ['Casing', 'case'],
+  };
+  return [
+    ...t.rules.map((r) => ({ rule: name[r.id]?.[0] ?? r.id, check: check[name[r.id]?.[1]] ?? '', found: found(r.id), status: r.status })),
+    ...t.warnings.map((w) => ({ rule: 'Warning', check: '', found: w.message, status: 'warn' as const })),
+  ];
+}
+
+/** One line for the PDF summary table: the first failed rule, else the length against its limit. */
+export function summaryLine(t: MetaTitleOutput): string {
+  const tidy = (s: string) => s.replace(/^The meta title is /, '').replace(/\.$/, '');
+  const bad = t.rules.find((r) => r.status === 'fail');
+  if (bad) return bad.id === 'max-length' || bad.id === 'min-length' ? `${tidy(bad.text).replace(/\. The maximum allowed is/, ', over the maximum of').replace(/\. The minimum allowed is/, ', under the minimum of')}` : bad.text.replace(/\.$/, '');
+  if (t.warnings.length) return t.warnings[0].message.replace(/\.$/, '');
+  const len = t.rules.find((r) => r.id === 'max-length' && r.status === 'pass') ?? t.rules.find((r) => r.id === 'min-length' && r.status === 'pass');
+  return len ? tidy(len.text) : 'The page has a meta title tag';
 }
 
 const block = (heading: string, ...children: FixNode[]): FixNode => ({ t: 'section', heading, children });
@@ -134,12 +170,12 @@ function checklist(t: MetaTitleOutput): FixNode {
 }
 
 /**
- * The "How to fix this" window. Order: one line on what is wrong, what was checked, the title now (characters past the
- * maximum marked), one suggested title that fixes everything it can (with Copy), then a numbered step per failed rule,
+ * The "How to fix this" window. Order: one line on what is wrong, what was checked, the title now, one suggested title that fixes everything it can (with Copy), then a numbered step per failed rule,
  * and a video.
  */
 export function howToFix(t: MetaTitleOutput, rules: MetaTitleRules): FixDoc {
-  const heading = 'How to fix: Meta Title';
+  const heading = 'How to Fix Meta Title';
+  const videoHeading = 'Learn more about meta title best practices';
   const max = rules?.maxLength?.on ? rules.maxLength.value : undefined;
   const min = rules?.minLength?.on ? rules.minLength.value : undefined;
   const fails = (t.rules || []).filter((r) => r.status === 'fail');
@@ -148,7 +184,7 @@ export function howToFix(t: MetaTitleOutput, rules: MetaTitleRules): FixDoc {
     const guess = t.h1s?.[0] || t.siteName || 'A short description of the page';
     const example = t.siteName && guess !== t.siteName && !guess.toLowerCase().includes(t.siteName.toLowerCase()) ? `${guess} | ${t.siteName}` : guess;
     return {
-      heading, video: FIX_VIDEO,
+      heading, video: FIX_VIDEO, videoHeading,
       lead: t.title === null ? 'This page has no <title> tag.' : 'This page has a <title> tag, but it is empty.',
       nodes: [
         { t: 'p', text: 'The meta title is the clickable headline in search results and the name on the browser tab. Every page needs its own.' },
@@ -171,19 +207,17 @@ export function howToFix(t: MetaTitleOutput, rules: MetaTitleRules): FixDoc {
 
   const nodes: FixNode[] = [];
   nodes.push(block('What we checked', checklist(t)));
-  nodes.push({ t: 'current', label: 'Your meta title now', text: t.title, length: t.length, max, min });
+  nodes.push({ t: 'current', label: 'Your meta title now', text: t.title });
 
   const all = suggestedTitle(t, rules);
   if (all) {
-    nodes.push({ t: 'section', cls: 'cm-suggest', heading: 'Suggested meta title', children: [
-      { t: 'copy', text: all, note: `${len(all)} characters${fails.length > 1 ? ', fixes all of the above it can' : ''}. Made from your current title: check that it still describes the page.` },
-    ] });
+    nodes.push(block('Suggested meta title', { t: 'copy', text: all }));
   }
 
   const steps: { heading: string; children: FixNode[] }[] = [];
   if (failed(t, 'max-length') && max !== undefined) {
     steps.push({ heading: `Shorten it to ${max} characters or fewer (${t.length - max} too many)`, children: [
-      { t: 'p', text: 'Search engines cut long titles, so the end of yours may not be seen. The marked part above is what goes past the limit.' },
+      { t: 'p', text: 'Search engines cut long titles, so the end of yours may not be seen.' },
       { t: 'list', items: ['Put the most important words first.', 'Remove filler words and words that repeat.', 'If the title ends with the site name, shorten it or drop it.'] },
       { t: 'p', cls: 'cm-help', text: 'For example:' },
       { t: 'copy', text: shorten(casingFixed(t) ?? t.title, max) },
@@ -210,7 +244,7 @@ export function howToFix(t: MetaTitleOutput, rules: MetaTitleRules): FixDoc {
   for (const w of t.warnings || []) steps.push({ heading: 'Also check', children: [{ t: 'p', text: w.message }] });
   if (steps.length) nodes.push({ t: 'section', heading: steps.length === 1 ? 'How to fix it' : 'How to fix it, step by step', children: [{ t: 'steps', items: steps }] });
   return {
-    heading, video: FIX_VIDEO, nodes,
+    heading, video: FIX_VIDEO, videoHeading, nodes,
     lead: fails.length
       ? `Your meta title did not pass ${fails.length === 1 ? 'one rule' : `${inWords(fails.length)} rules`}. ${fails.length === 1 ? 'Here is how to fix it.' : 'Here is how to fix each one.'}`
       : 'Your meta title passed your rules, but there is something to check.',

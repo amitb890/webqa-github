@@ -4,7 +4,7 @@
 import type { MetaDescriptionResult, MetaDescriptionRules } from './meta-description.ts';
 import type { SiteInfo } from '../shared/site-info.ts';
 import { FIX_VIDEO } from '../shared/fix-help.ts';
-import { inWords, len, type Criterion, type ExportData, type ExportField, type FixDoc, type FixNode, type Presentation } from '../shared/advice-types.ts';
+import { inWords, len, type Criterion, type ExportData, type ExportField, type FixDoc, type FixNode, type Presentation, type RuleRow } from '../shared/advice-types.ts';
 
 export type MetaDescriptionOutput = MetaDescriptionResult & SiteInfo;
 
@@ -91,13 +91,49 @@ export function present(t: MetaDescriptionOutput, rules: MetaDescriptionRules): 
     snippet: { title: t.title, description: t.description || null, siteName: t.siteName, favicon: t.favicon },
     actions: actionItems(t, rules),
     hasFix: t.status !== 'pass',
+    rows: ruleRows(t, rules),
+    summary: summaryLine(t),
   };
+}
+
+const NOT_CHECKED = 'Not checked';
+
+/** The PDF rules table: what each rule checks (the criteria's wording) and what was found, in a few words. */
+export function ruleRows(t: MetaDescriptionOutput, rules: MetaDescriptionRules): RuleRow[] {
+  const check = Object.fromEntries(criteria(rules).map((c) => [c.icon, c.value]));
+  const found = (id: string): string => {
+    const r = t.rules.find((x) => x.id === id);
+    if (!r || r.status === 'not-checked') return NOT_CHECKED;
+    if (id === 'present') return r.status === 'pass' ? 'The tag exists' : t.description === null ? 'No tag' : 'The tag is empty';
+    if (id === 'max-length' || id === 'min-length') return `${t.length} characters`;
+    if (id === 'not-title') return !t.title ? 'No meta title' : r.status === 'pass' ? 'Different' : 'The same';
+    return r.text;
+  };
+  const name: Record<string, [string, string]> = {
+    present: ['Meta description tag', 'desc'], 'max-length': ['Maximum length', 'max'], 'min-length': ['Minimum length', 'min'],
+    'not-title': ['Meta title', 'same'],
+  };
+  return [
+    ...t.rules.map((r) => ({ rule: name[r.id]?.[0] ?? r.id, check: check[name[r.id]?.[1]] ?? '', found: found(r.id), status: r.status })),
+    ...t.warnings.map((w) => ({ rule: 'Warning', check: '', found: w.message, status: 'warn' as const })),
+  ];
+}
+
+/** One line for the PDF summary table: the first failed rule, else the length against its limit. */
+export function summaryLine(t: MetaDescriptionOutput): string {
+  const tidy = (s: string) => s.replace(/^The meta description is /, '').replace(/\.$/, '');
+  const bad = t.rules.find((r) => r.status === 'fail');
+  if (bad) return bad.id === 'max-length' || bad.id === 'min-length' ? `${tidy(bad.text).replace(/\. The maximum allowed is/, ', over the maximum of').replace(/\. The minimum allowed is/, ', under the minimum of')}` : bad.text.replace(/\.$/, '');
+  if (t.warnings.length) return t.warnings[0].message.replace(/\.$/, '');
+  const len = t.rules.find((r) => r.id === 'max-length' && r.status === 'pass') ?? t.rules.find((r) => r.id === 'min-length' && r.status === 'pass');
+  return len ? tidy(len.text) : 'The page has a meta description tag';
 }
 
 const block = (heading: string, ...children: FixNode[]): FixNode => ({ t: 'section', heading, children });
 
 export function howToFix(t: MetaDescriptionOutput, rules: MetaDescriptionRules): FixDoc {
-  const heading = 'How to fix: Meta Description';
+  const heading = 'How to Fix Meta Description';
+  const videoHeading = 'Learn more about meta description best practices';
   const max = rules?.maxLength?.on ? rules.maxLength.value : undefined;
   const min = rules?.minLength?.on ? rules.minLength.value : undefined;
   const fails = (t.rules || []).filter((r) => r.status === 'fail');
@@ -105,7 +141,7 @@ export function howToFix(t: MetaDescriptionOutput, rules: MetaDescriptionRules):
 
   if (!t.description) {
     return {
-      heading, video: FIX_VIDEO,
+      heading, video: FIX_VIDEO, videoHeading,
       lead: t.description === null ? 'This page has no meta description.' : 'This page has a meta description tag, but it is empty.',
       nodes: [
         { t: 'p', text: 'The meta description is the short text under the title in search results. Without one, search engines pick some text from the page themselves, which may not be what you want people to read.' },
@@ -131,12 +167,12 @@ export function howToFix(t: MetaDescriptionOutput, rules: MetaDescriptionRules):
     ...(t.rules || []).map((r) => ({ text: r.text, status: r.status })),
     ...(t.warnings || []).map((w) => ({ text: w.message, status: 'warn' as const })),
   ] }));
-  nodes.push({ t: 'current', label: 'Your meta description now', text: t.description, length: t.length, max, min });
+  nodes.push({ t: 'current', label: 'Your meta description now', text: t.description });
 
   const steps: { heading: string; children: FixNode[] }[] = [];
   if (failed(t, 'max-length') && max !== undefined) {
     steps.push({ heading: `Shorten it to ${max} characters or fewer (${t.length - max} too many)`, children: [
-      { t: 'p', text: 'Search engines cut long descriptions, so the end may not be seen. The marked part above is what goes past the limit.' },
+      { t: 'p', text: 'Search engines cut long descriptions, so the end may not be seen.' },
       { t: 'list', items: ['Say the most important thing in the first sentence.', 'Remove repeated words and filler.', 'One or two short sentences are enough.'] },
       { t: 'p', cls: 'cm-help', text: 'For example (cut at a whole sentence or word):' },
       { t: 'copy', text: fitDescription(t.description, max) },
@@ -157,7 +193,7 @@ export function howToFix(t: MetaDescriptionOutput, rules: MetaDescriptionRules):
   for (const w of t.warnings || []) steps.push({ heading: 'Also check', children: [{ t: 'p', text: w.message }] });
   if (steps.length) nodes.push({ t: 'section', heading: steps.length === 1 ? 'How to fix it' : 'How to fix it, step by step', children: [{ t: 'steps', items: steps }] });
   return {
-    heading, video: FIX_VIDEO, nodes,
+    heading, video: FIX_VIDEO, videoHeading, nodes,
     lead: fails.length
       ? `Your meta description did not pass ${fails.length === 1 ? 'one rule' : `${inWords(fails.length)} rules`}. ${fails.length === 1 ? 'Here is how to fix it.' : 'Here is how to fix each one.'}`
       : 'Your meta description passed your rules, but there is something to check.',

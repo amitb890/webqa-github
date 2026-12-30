@@ -33,9 +33,10 @@ for (const [name, check] of Object.entries(CHECKS)) {
       if (out.status === 'pass') return;
       const doc: FixDoc = check.howToFix(out as never, check.defaultRules as never);
       const all = walk(doc.nodes);
-      assert.ok(doc.heading.startsWith('How to fix'));
+      assert.match(doc.heading, /^How to Fix [^:]+$/);
       assert.ok(doc.lead && doc.lead.length > 10, 'has a one-line summary');
       assert.deepEqual(doc.video, FIX_VIDEO, 'shows the video');
+      assert.ok(doc.videoHeading, 'the video has a heading');
       assert.ok(all.some((n) => n.t === 'copy'), 'has something to copy');
       for (const n of all) if (n.t === 'copy') assert.ok(n.text.trim().length > 0);
       for (const n of all) if (n.t === 'steps') assert.ok(n.items.length > 0 && n.items.every((s) => s.heading));
@@ -43,17 +44,17 @@ for (const [name, check] of Object.entries(CHECKS)) {
   }
 }
 
-test('meta title too long: the current text knows the limit, the step counts the extra characters', () => {
+test('meta title too long: the current text is shown in full, the step counts the extra characters', () => {
   const check = CHECKS['meta-title'];
   const out = check.run(PAGES.tooLong, check.defaultRules);
   const doc = check.howToFix(out, check.defaultRules);
   const current = walk(doc.nodes).find((n) => n.t === 'current');
   assert.ok(current && current.t === 'current');
-  assert.equal(current.max, check.defaultRules.maxLength.value);
-  assert.ok(current.length > current.max!);
+  assert.equal(current.text, out.title);
+  const max = check.defaultRules.maxLength.value;
   const steps = walk(doc.nodes).find((n) => n.t === 'steps');
   assert.ok(steps && steps.t === 'steps');
-  assert.match(steps.items[0].heading, new RegExp(`\\(${current.length - current.max!} too many\\)`));
+  assert.match(steps.items[0].heading, new RegExp(`\\(${out.length - max} too many\\)`));
 });
 
 test('missing meta description: the copy box is valid HTML with the page\'s first paragraph', () => {

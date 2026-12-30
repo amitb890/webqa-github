@@ -16,7 +16,7 @@ export type FixNode =
   | { t: 'code'; text: string }
   /** The text with some words highlighted. */
   | { t: 'marked'; text: string; words: string[] }
-  | { t: 'section'; heading: string; children: FixNode[]; cls?: 'cm-suggest' | 'cm-note' }
+  | { t: 'section'; heading: string; children: FixNode[]; cls?: 'cm-note' }
   | { t: 'summary'; items: { term: string; value: string; result?: 'pass' | 'fail' }[] }
   | { t: 'table'; head: [string, string]; rows: [string, string][] }
   | { t: 'after'; label: string; text: string }
@@ -24,8 +24,8 @@ export type FixNode =
   | { t: 'link'; href: string; text: string }
   /** Every rule of the test with its result (pass / fail / warning / not checked). */
   | { t: 'checklist'; items: { text: string; status: 'pass' | 'fail' | 'warn' | 'not-checked' }[] }
-  /** The page's current text, its length against the limits, and the characters past `max` marked. */
-  | { t: 'current'; label: string; text: string; length: number; max?: number; min?: number }
+  /** The page's current text, plain: nothing marked or measured ("What we checked" already gives the length). */
+  | { t: 'current'; label: string; text: string }
   /** A ready-to-use text with a Copy button. `note` is a short line under it. */
   | { t: 'copy'; text: string; note?: string; code?: boolean }
   /** Numbered steps, one per thing to fix. */
@@ -33,9 +33,9 @@ export type FixNode =
 
 /**
  * The "How to fix this" window. `lead` is one short line under the heading (what is wrong, in a sentence).
- * `video` is a YouTube video; the window offers "Read the steps" or "Watch the video" (shared/fix-help.ts: one place to swap it).
+ * `video` is a YouTube video, shown at the end of the window under `videoHeading` (shared/fix-help.ts: one place to swap it).
  */
-export type FixDoc = { heading: string; lead?: string; nodes: FixNode[]; video?: FixVideo };
+export type FixDoc = { heading: string; lead?: string; nodes: FixNode[]; video?: FixVideo; videoHeading?: string };
 export type FixVideo = { youtubeId: string; title: string };
 
 /** One line of the "Chosen acceptance criteria" panel. `icon` picks a small picture. */
@@ -58,7 +58,17 @@ export type Presentation = {
   actions: string[];
   /** A "How to fix this" window exists. */
   hasFix: boolean;
+  /**
+   * The PDF report's rules table (Design/pdf-report): one row per rule with what it checks and a short "what we found",
+   * then one row per warning. Optional: a check without it gets a table built from `lines`.
+   */
+  rows?: RuleRow[];
+  /** One short line for the PDF summary table, e.g. "54 characters long, within the maximum of 65". Falls back to `message`. */
+  summary?: string;
 };
+
+/** One row of the PDF report's rules table: "Maximum length | 65 characters | 54 characters | Pass". */
+export type RuleRow = { rule: string; check: string; found: string; status: RuleStatus | 'warn' };
 
 /**
  * What a check found, in a form the downloads (PDF, Excel, CSV) can use. Every check describes its own findings here,

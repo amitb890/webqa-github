@@ -17,6 +17,7 @@ export default function Footer() {
           <p className="foot-title">Product</p>
           <Link className="foot-link" href="/features">Features</Link>
           <Link className="foot-link" href="/tools">Tools</Link>
+          <Link className="foot-link" href="/test-archive">Previous Tests</Link>
           <a className="foot-link" href={LOGIN_URL}>Login</a>
         </nav>
         <nav aria-label="Company">

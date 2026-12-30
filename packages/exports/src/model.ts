@@ -3,9 +3,9 @@
 //
 //   analysis report  ->  AnalysisDocument  (one page, many tests, a health score)
 //   tool run         ->  ToolDocument      (one test, many URLs)
-import type { ExportField, ExportTable } from '@webqa/checks';
+import type { ExportField, ExportTable, RuleRow } from '@webqa/checks';
 
-export type { ExportField, ExportTable };
+export type { ExportField, ExportTable, RuleRow };
 
 /** The result of one test on one page. `not-tested` = the URL could not be tested (tool runs only). */
 export type ResultStatus = 'pass' | 'warn' | 'fail' | 'not-tested';
@@ -31,6 +31,10 @@ export type ExportCheck = {
   actions: string[];
   /** List-shaped findings (e.g. every broken link). */
   tables: ExportTable[];
+  /** The PDF's rules table: rule, what we check, what we found, result. */
+  rows: RuleRow[];
+  /** One short line for the PDF summary table ("54 characters long, within the maximum of 65"). */
+  summary: string;
   /** The Google-style preview, for tests that have one (meta title, meta description). */
   preview?: { title: string | null; description: string | null; siteName?: string };
 };
