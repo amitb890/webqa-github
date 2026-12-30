@@ -1,8 +1,9 @@
-// One flat table for every document. The CSV file is exactly this table, and the "Results" sheet of the Excel file is this
-// table with colours, so the two never disagree and a new test shows up in both with no extra code.
+// The flat tables: one header row, then one row per result.
 //
-//   analysis report:  URL | Category | Test | Result | Summary | Found | Details | Issues | Action items      (one row per test)
-//   tool run:         # | URL | [Redirected from] | <the check's field labels> | Result | Summary | Issues | Action items   (one row per URL)
+//   analysis report:  # | Category | Test | Content | Length | Details | Result | Message | Issues | What to fix | Page URL
+//                     (one row per test; the CSV file only, the Excel "Results" sheet has a block per test: see xlsx.ts)
+//   tool run:         # | URL | [Redirected from] | <the check's field labels> | Result | Summary | Issues | Action items
+//                     (one row per URL; the CSV file and the Excel "Results" sheet)
 import { RESULT_LABEL, type ExportCheck, type ExportDocument, type ResultStatus } from './model.ts';
 
 /** How a column is drawn in Excel: widths, wrapping, alignment, links, colours. */
@@ -23,38 +24,43 @@ export function bullets(items: string[]): string {
   return list.length > 1 ? list.map((s) => `• ${s}`).join('\n') : (list[0] ?? '');
 }
 
-const text = (v: string | number | null | undefined) => (v === null || v === undefined ? '' : String(v));
-const issuesOf = (c: ExportCheck) => c.results.filter((r) => r.status === 'fail' || r.status === 'warn').map((r) => r.text);
+/** "one | two": several items on ONE line. A line break inside a CSV cell makes rows look scattered in many viewers. */
+export const inline = (items: string[]) => items.map((s) => s.trim()).filter(Boolean).join(' | ');
 
-export function tabular(doc: ExportDocument): Tabular {
-  return doc.kind === 'analysis' ? analysisTable(doc) : toolTable(doc);
+const text = (v: string | number | null | undefined) => (v === null || v === undefined ? '' : String(v));
+export const issuesOf = (c: ExportCheck) => c.results.filter((r) => r.status === 'fail' || r.status === 'warn').map((r) => r.text);
+
+/** `list` writes several items into one cell: `bullets` for Excel, `inline` for CSV. */
+export function tabular(doc: ExportDocument, list: (items: string[]) => string = bullets): Tabular {
+  return doc.kind === 'analysis' ? analysisTable(doc, list) : toolTable(doc, list);
 }
 
-function analysisTable(doc: Extract<ExportDocument, { kind: 'analysis' }>): Tabular {
+function analysisTable(doc: Extract<ExportDocument, { kind: 'analysis' }>, list: (items: string[]) => string): Tabular {
   const columns: TableColumn[] = [
-    { header: 'URL', kind: 'url' },
+    { header: '#', kind: 'number' },
     { header: 'Category', kind: 'text' },
     { header: 'Test', kind: 'text' },
-    { header: 'Result', kind: 'status' },
-    { header: 'Summary', kind: 'long' },
-    { header: 'Found', kind: 'long' },
+    { header: 'Content', kind: 'long' },
+    { header: 'Length', kind: 'number' },
     { header: 'Details', kind: 'long' },
+    { header: 'Result', kind: 'status' },
+    { header: 'Message', kind: 'long' },
     { header: 'Issues', kind: 'long' },
-    { header: 'Action items', kind: 'long' },
+    { header: 'What to fix', kind: 'long' },
+    { header: 'Page URL', kind: 'url' },
   ];
   const rows: TableRow[] = [];
   for (const g of doc.groups) {
     for (const c of g.checks) {
-      const [main, ...rest] = c.fields;
+      const [main, ...others] = c.fields;
+      const length = others.find((f) => f.label === 'Length');
+      const details = others.filter((f) => f !== length && text(f.value) !== '').map((f) => `${f.label}: ${text(f.value)}`);
       rows.push({
         status: c.status,
-        failedCells: main?.status === 'fail' ? [5] : [],
+        failedCells: [...(main?.status === 'fail' ? [3] : []), ...(length?.status === 'fail' ? [4] : [])],
         cells: [
-          doc.url, g.label, c.label, RESULT_LABEL[c.status], c.message,
-          text(main?.value),
-          rest.filter((f) => text(f.value) !== '').map((f) => `${f.label}: ${text(f.value)}`).join('\n'),
-          bullets(issuesOf(c)),
-          bullets(c.actions),
+          rows.length + 1, g.label, c.label, main?.value ?? null, length?.value ?? null, list(details),
+          RESULT_LABEL[c.status], c.message, list(issuesOf(c)), list(c.actions), doc.url,
         ],
       });
     }
@@ -62,7 +68,7 @@ function analysisTable(doc: Extract<ExportDocument, { kind: 'analysis' }>): Tabu
   return { columns, rows };
 }
 
-function toolTable(doc: Extract<ExportDocument, { kind: 'tool' }>): Tabular {
+function toolTable(doc: Extract<ExportDocument, { kind: 'tool' }>, list: (items: string[]) => string): Tabular {
   const withRedirect = doc.entries.some((e) => e.redirectedFrom);
   const kindOf = (i: number): CellKind => {
     const values = doc.entries.map((e) => e.check?.fields[i]?.value).filter((v) => v !== null && v !== undefined && v !== '');
@@ -93,8 +99,8 @@ function toolTable(doc: Extract<ExportDocument, { kind: 'tool' }>): Tabular {
         e.n, e.url, ...(withRedirect ? [e.redirectedFrom] : []), ...fieldCells,
         RESULT_LABEL[c ? c.status : 'not-tested'],
         c ? c.message : e.message,
-        c ? bullets(issuesOf(c)) : '',
-        c ? bullets(c.actions) : '',
+        c ? list(issuesOf(c)) : '',
+        c ? list(c.actions) : '',
       ],
     };
   });

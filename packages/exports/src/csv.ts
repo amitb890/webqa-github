@@ -1,7 +1,8 @@
 // CSV download: the flat table of tabular.ts. UTF-8 with a byte-order mark (so Excel reads accents and other scripts
-// correctly), comma separated, CRLF line breaks, one header row, no blank filler rows.
+// correctly), comma separated, CRLF line breaks, one header row, no blank filler rows. Every result is exactly one line of
+// the file: no cell holds a line break.
 import type { ExportDocument } from './model.ts';
-import { tabular, type Cell } from './tabular.ts';
+import { inline, tabular, type Cell } from './tabular.ts';
 
 /**
  * Text that starts with = + - @ (or a tab / carriage return) is read as a formula by Excel and Google Sheets. Page titles and
@@ -15,10 +16,11 @@ export function csvCell(value: Cell): string {
   return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
-const line = (cells: Cell[]) => cells.map(csvCell).join(',');
+const oneLine = (v: Cell): Cell => (typeof v === 'string' ? v.replace(/\s*[\r\n]+\s*/g, ' ').trim() : v);
+const line = (cells: Cell[]) => cells.map((c) => csvCell(oneLine(c))).join(',');
 
 export function renderCsv(doc: ExportDocument): string {
-  const t = tabular(doc);
+  const t = tabular(doc, inline);
   const lines = [line(t.columns.map((c) => c.header)), ...t.rows.map((r) => line(r.cells))];
 
   // List-shaped findings (e.g. every broken link) go below the table, each under its own heading, after a blank line.

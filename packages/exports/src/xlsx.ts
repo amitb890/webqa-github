@@ -1,15 +1,16 @@
 // Excel (XLSX) download.
 //
-//   analysis report:  Summary | Results | Action items | Criteria | one sheet per list-shaped finding
+//   analysis report:  Summary | Results | Action items | Criteria
 //   tool run:         Summary | Results | Action items | one sheet per list-shaped finding
 //
-// "Results" is the flat table of tabular.ts (the same columns as the CSV file) with a styled header, a frozen header row, filters,
-// colour-coded results and wrapped text. Everything is built from the document model, so a new test needs no code here.
+// "Results" of an analysis report is one block per test, as on webqa.co: the test's name, a label and value per finding, any
+// list-shaped findings, then the result. Of a tool run it is the flat table of tabular.ts, one row per URL. Everything is
+// built from the document model, so a new test needs no code here.
 import ExcelJS from 'exceljs';
 import { healthBand } from '@webqa/config';
-import type { AnalysisDocument, ExportDocument, ResultStatus } from './model.ts';
+import { RESULT_LABEL, type AnalysisDocument, type ExportCheck, type ExportDocument, type ResultStatus, type ToolDocument } from './model.ts';
 import { formatDateTime } from './format.ts';
-import { tabular, type CellKind } from './tabular.ts';
+import { bullets, issuesOf, tabular, type CellKind } from './tabular.ts';
 
 // Brand colours (apps/web/src/styles/global.css and report.css), as Excel's ARGB.
 const C = {
@@ -110,10 +111,96 @@ const WIDTH: Record<CellKind, number> = { text: 22, long: 52, number: 9, url: 44
 
 // ---- sheets -----------------------------------------------------------------------------------------------------
 
-/** The flat table (same columns as the CSV file), styled. */
-function resultsSheet(wb: ExcelJS.Workbook, doc: ExportDocument) {
+const LABEL_WIDTH = 28;
+const VALUE_WIDTH = 90;
+
+/** Height for wrapped text (Google Sheets and Numbers do not work it out themselves). Wide scripts count double. */
+function heightFor(value: string, width: number): number {
+  const lines = value.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil([...l].reduce((w, ch) => w + (ch.codePointAt(0)! >= 0x1100 ? 2 : 1), 0) / (width * 0.95))), 0);
+  return Math.min(400, lines * 15 + 7);
+}
+
+/** An analysis report's Results: one block per test, under its category. */
+function resultBlocks(wb: ExcelJS.Workbook, doc: AnalysisDocument) {
+  const ws = wb.addWorksheet(sheetName(wb, 'Results'), { views: [{ showGridLines: false }] });
+  setup(ws);
+  ws.getColumn(1).width = LABEL_WIDTH;
+  ws.getColumn(2).width = VALUE_WIDTH;
+  let r = 1;
+  for (const g of doc.groups) {
+    if (!g.checks.length) continue;
+    sectionTitle(ws, r, `${g.label} (${g.passed} of ${g.checks.length} passed)`, 2);
+    r += 2;
+    for (const c of g.checks) r = resultBlock(ws, r, c) + 1; // one empty row between two tests
+  }
+}
+
+/** Draws one test from row `r` and returns the first row after it. */
+function resultBlock(ws: ExcelJS.Worksheet, r: number, c: ExportCheck): number {
+  ws.mergeCells(r, 1, r, 2);
+  ws.getCell(r, 1).value = c.label;
+  header(ws.getRow(r));
+  ws.getCell(r, 1).alignment = { vertical: 'middle', indent: 1 };
+  r++;
+
+  const pair = (label: string, value: string | number, look: { fill?: string; font?: string; bold?: boolean } = {}) => {
+    const l = ws.getCell(r, 1);
+    l.value = label;
+    l.font = { name: FONT, size: 11, bold: true, color: { argb: C.ink } };
+    l.fill = fill(C.brandSoft);
+    l.alignment = { vertical: 'middle', indent: 1, wrapText: true };
+    l.border = border;
+    const v = ws.getCell(r, 2);
+    const link = typeof value === 'string' && /^https?:\/\/\S+$/i.test(value) && value.length < 2000;
+    v.value = typeof value === 'number' ? value : link ? { text: value, hyperlink: value } : clip(value);
+    v.font = { name: FONT, size: 11, bold: look.bold, color: { argb: look.font ?? (link ? C.link : C.ink) }, underline: link || undefined };
+    if (look.fill) v.fill = fill(look.fill);
+    v.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+    v.border = border;
+    ws.getRow(r).height = Math.max(22, heightFor(String(value), VALUE_WIDTH));
+    r++;
+  };
+
+  c.fields.forEach((f, i) => {
+    const empty = f.value === null || f.value === '';
+    pair(f.label, empty ? (i === 0 ? 'Not found' : 'N/A') : f.value!, f.status === 'fail' ? { fill: STATUS.fail.fill, font: STATUS.fail.font, bold: true } : empty ? { font: C.muted } : {});
+  });
+  const issues = issuesOf(c);
+  if (issues.length) pair('Issues', bullets(issues));
+
+  // List-shaped findings (e.g. every broken link) sit inside their test's block, with their own columns.
+  for (const t of c.tables) {
+    pair(t.title, t.rows.length);
+    const head = ws.getRow(r++);
+    t.columns.forEach((h, i) => { head.getCell(i + 1).value = h; });
+    head.eachCell((cell, i) => {
+      cell.font = { name: FONT, size: 11, bold: true, color: { argb: C.ink } };
+      cell.fill = fill(C.line);
+      cell.border = border;
+      if (i > 2) ws.getColumn(i).width = Math.max(ws.getColumn(i).width ?? 0, 22);
+    });
+    for (const values of t.rows) {
+      const row = ws.getRow(r++);
+      values.forEach((v, i) => {
+        const cell = row.getCell(i + 1);
+        cell.value = typeof v === 'string' ? clip(v) : v;
+        cell.font = { name: FONT, size: 11, color: { argb: C.ink } };
+        cell.alignment = { vertical: 'top', horizontal: 'left', wrapText: true };
+        cell.border = border;
+      });
+      row.height = Math.max(22, ...values.map((v, i) => heightFor(String(v ?? ''), i === 0 ? LABEL_WIDTH : i === 1 ? VALUE_WIDTH : 22)));
+    }
+  }
+
+  const s = STATUS[c.status];
+  pair('Result', RESULT_LABEL[c.status], { fill: s.fill, font: s.font, bold: true });
+  return r;
+}
+
+/** A tool run's Results: the flat table (same columns as the CSV file), styled. */
+function resultsSheet(wb: ExcelJS.Workbook, doc: ToolDocument) {
   const t = tabular(doc);
-  const ws = wb.addWorksheet(sheetName(wb, 'Results'), { views: [{ state: 'frozen', ySplit: 1, xSplit: doc.kind === 'tool' ? 2 : 0 }] });
+  const ws = wb.addWorksheet(sheetName(wb, 'Results'), { views: [{ state: 'frozen', ySplit: 1, xSplit: 2 }] });
   setup(ws, { landscape: true, repeatHeader: true });
   ws.addRow(t.columns.map((c) => c.header));
   header(ws.getRow(1));
@@ -207,11 +294,9 @@ function criteriaSheet(wb: ExcelJS.Workbook, doc: AnalysisDocument) {
   }
 }
 
-/** A list-shaped finding (e.g. every broken link) on its own sheet. */
-function tableSheets(wb: ExcelJS.Workbook, doc: ExportDocument) {
-  const items = doc.kind === 'analysis'
-    ? doc.groups.flatMap((g) => g.checks.flatMap((c) => c.tables.map((t) => ({ name: `${c.label} ${t.title}`, table: t, heading: `${c.label}: ${t.title}` }))))
-    : doc.entries.flatMap((e) => (e.check?.tables ?? []).map((t) => ({ name: `${e.n} ${t.title}`, table: t, heading: `${e.url}: ${t.title}` })));
+/** A tool run's list-shaped findings (e.g. every broken link of one URL), each on its own sheet. */
+function tableSheets(wb: ExcelJS.Workbook, doc: ToolDocument) {
+  const items = doc.entries.flatMap((e) => (e.check?.tables ?? []).map((t) => ({ name: `${e.n} ${t.title}`, table: t, heading: `${e.url}: ${t.title}` })));
   for (const { name, table, heading } of items) {
     const ws = wb.addWorksheet(sheetName(wb, name), { views: [{ state: 'frozen', ySplit: 3 }] });
     setup(ws, { landscape: true, repeatHeader: false });
@@ -323,10 +408,11 @@ export async function renderXlsx(doc: ExportDocument): Promise<Uint8Array> {
   wb.modified = new Date(doc.testedAt);
 
   summarySheet(wb, doc);
-  resultsSheet(wb, doc);
+  if (doc.kind === 'analysis') resultBlocks(wb, doc);
+  else resultsSheet(wb, doc);
   actionsSheet(wb, doc);
   if (doc.kind === 'analysis') criteriaSheet(wb, doc);
-  tableSheets(wb, doc);
+  else tableSheets(wb, doc);
   wb.views = [{ x: 0, y: 0, width: 24000, height: 14000, firstSheet: 0, activeTab: 0, visibility: 'visible' }];
   return new Uint8Array(await wb.xlsx.writeBuffer());
 }

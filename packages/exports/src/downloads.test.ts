@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import ExcelJS from 'exceljs';
 import { CHECKS, type CheckName } from '@webqa/checks';
 import { FORMATS, renderExport, tabular, type ExportDocument } from './index.ts';
+import { RESULT_LABEL } from './model.ts';
 import { SAMPLE_PAGES, sampleAnalysis, sampleToolRun } from './testing.ts';
 
 const names = Object.keys(CHECKS) as CheckName[];
@@ -57,15 +58,33 @@ async function checkFiles(label: string, doc: ExportDocument) {
     if (format === 'csv') {
       assert.deepEqual([...file.body.slice(0, 3)], [0xef, 0xbb, 0xbf], `${label}: CSV needs a byte order mark so Excel reads UTF-8`);
       const text = new TextDecoder().decode(file.body);
-      assert.ok(text.includes(table.columns[0].header) && text.includes(table.columns[1].header));
+      const lines = text.replace(/^\uFEFF/, '').split('\r\n');
+      assert.equal(lines[0], table.columns.map((c) => c.header).join(','), `${label}: CSV header`);
+      assert.ok(!/[\r\n]/.test(lines.join('')), `${label}: a CSV cell holds a line break`);
+      const hasTables = (doc.kind === 'analysis' ? doc.groups.flatMap((g) => g.checks) : doc.entries.flatMap((e) => e.check ?? [])).some((c) => c.tables.length);
+      if (!hasTables) assert.equal(lines.length, table.rows.length + 2, `${label}: CSV = header + one line per result`);
+      assert.ok(!/undefined|\[object/.test(text), `${label}: CSV holds "undefined" or "[object Object]"`);
     }
     if (format === 'xlsx') {
       const wb = new ExcelJS.Workbook();
       await wb.xlsx.load(file.body as unknown as ArrayBuffer);
       const sheet = wb.getWorksheet('Results');
       assert.ok(sheet, `${label}: no "Results" sheet`);
-      assert.equal(sheet.rowCount, table.rows.length + 1, `${label}: Results sheet = header + one row per table row`);
-      assert.equal(sheet.getRow(1).cellCount, table.columns.length);
+      if (doc.kind === 'tool') {
+        assert.equal(sheet.rowCount, table.rows.length + 1, `${label}: Results sheet = header + one row per table row`);
+        assert.equal(sheet.getRow(1).cellCount, table.columns.length);
+      } else {
+        // One block per test: its name, every finding under its label, and one "Result" line.
+        const pairs: [string, string][] = [];
+        sheet.eachRow((row) => pairs.push([row.getCell(1).text, row.getCell(2).text]));
+        const checks = doc.groups.flatMap((g) => g.checks);
+        assert.deepEqual(pairs.filter(([l]) => l === 'Result').map(([, v]) => v), checks.map((c) => RESULT_LABEL[c.status]), `${label}: one Result line per test`);
+        for (const c of checks) {
+          const at = pairs.findIndex(([l]) => l === c.label);
+          assert.ok(at >= 0, `${label}: no block for ${c.label}`);
+          assert.deepEqual(pairs.slice(at + 1, at + 1 + c.fields.length).map(([l]) => l), c.fields.map((f) => f.label), `${label}: findings of ${c.label}`);
+        }
+      }
       assert.ok(wb.getWorksheet('Summary'), `${label}: no "Summary" sheet`);
     }
   }
@@ -111,4 +130,18 @@ test('an analysis report with 60 tests (the report will grow) renders in every f
   await checkFiles('analysis/60-tests', doc);
   const pdf = await renderExport(doc, 'pdf');
   assert.ok(pdf.body.length > 100_000);
+});
+
+test('list-shaped findings (e.g. broken links) sit inside their test in Excel and below the table in the CSV', async () => {
+  const doc = sampleAnalysis(SAMPLE_PAGES[1]);
+  doc.groups[0].checks[0].tables = [{ title: 'Broken links', columns: ['URL', 'Status', 'Found in'], rows: [['https://a.example/x', 404, 'Footer'], ['https://b.example/y', 500, 'Line one\nline two']] }];
+  await checkFiles('analysis/with-table', doc);
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load((await renderExport(doc, 'xlsx')).body as unknown as ArrayBuffer);
+  assert.deepEqual(wb.worksheets.map((w) => w.name), ['Summary', 'Results', 'Action items', 'Criteria']);
+  const firstCells: string[] = [];
+  wb.getWorksheet('Results')!.eachRow((row) => firstCells.push(row.getCell(1).text));
+  assert.ok(firstCells.indexOf('https://b.example/y') < firstCells.indexOf('Result'), 'the list comes before its test\'s Result line');
+  const csv = new TextDecoder().decode((await renderExport(doc, 'csv')).body);
+  assert.ok(csv.includes('https://b.example/y,500,Line one line two'));
 });

@@ -19,8 +19,8 @@ Built 2026-12-15. Turns a result into a **PDF**, an **Excel (.xlsx)** file or a 
 | Format | Contents |
 |---|---|
 | PDF (A4, portrait) | Amit's design (`Design/pdf-report/sample.pdf`, 2026-12-17). Page 1: cover (title, tested URL, date, link to the online report, "Prepared by" + logo). Page 2: summary (URL, date, a short text summary, one "Test results" table per category). Then one page per test: a light blue band with its name and result, the main finding, the Google preview (title/description tests), one rules table (rule, what we check, what we found, result), how to fix. Last: "About this report". Footer on every page but the cover: report name, page number, site and date. |
-| Excel | Sheets **Summary** (score, counts, categories), **Results** (one row per test, frozen header, filters, status colours), **Action items**, **Criteria**, plus one extra sheet for each list-shaped finding a test provides. Print-ready (landscape, repeated header row). |
-| CSV | The **Results** sheet, exactly (same columns, same rows), then any list-shaped findings below it, each under its own heading. UTF-8 with BOM so Excel reads accents and Arabic. |
+| Excel | Sheets **Summary** (score, counts, categories), **Results** (one block per test, as on webqa.co: its name, a label and value per finding, issues, any list-shaped findings, the result in colour), **Action items**, **Criteria**. Print-ready. |
+| CSV | One table, one line per test: `#`, Category, Test, Content, Length, Details, Result, Message, Issues, What to fix, Page URL. The first field of `exportData()` is Content, a field labelled "Length" gets its own column, the others go in Details. Several items in a cell are separated by ` \| `; no cell holds a line break. List-shaped findings follow below, each under its own heading. UTF-8 with BOM so Excel reads accents and Arabic. |
 
 **Tool run** (`webqa-<tool>-<site or N-urls>-<date>.<ext>`)
 
@@ -28,7 +28,7 @@ Built 2026-12-15. Turns a result into a **PDF**, an **Excel (.xlsx)** file or a 
 |---|---|
 | PDF (A4, landscape) | Summary, the criteria the run used, a table with one row per URL (the check's own columns), then "What to fix": a card per URL that did not pass (full card for one URL; compact for several). The table header repeats on every page. |
 | Excel | **Summary** (counts, pass rate, criteria), **Results** (one row per URL: `#`, URL, Redirected from, the check's columns, Result, Summary, Issues, Action items), **Action items**, plus list sheets. |
-| CSV | The **Results** sheet. |
+| CSV | The **Results** sheet, with ` \| ` between several items in a cell instead of line breaks. |
 
 Unlike the table's old built-in export (which only saved the columns and rows on screen), these files always hold
 **every URL and every finding**, plus the action items. The table's own CSV / Excel buttons remain only as a fallback for
@@ -90,7 +90,7 @@ Conventions (all checked by `downloads.test.ts`):
 4. `status: 'fail'` on a field marks the finding that made the test fail (shown red). Leave it off otherwise.
 5. A finding that is a **list** (every broken link, every image) goes in `tables`:
    `{ title: 'Broken links', columns: ['URL', 'Status'], rows: [[...], ...] }`. It becomes a table in the PDF card and its
-   own sheet in Excel (sheet names are made safe and unique automatically). Hundreds of rows are fine.
+   part of the test's block in an analysis report's Excel sheet, or its own sheet for a tool run (sheet names are made safe and unique automatically). Hundreds of rows are fine.
 6. The wording (message, test results, acceptance criteria, how to fix) is **not** written again: it comes from
    `present()` and is the same text as on the web page. If you improve that wording, the files improve too, including
    for old reports (they are built when downloaded, from the stored result).
@@ -112,7 +112,8 @@ since that is the on-screen table; the files do not use it.
 * Colours, spacing, font sizes: `src/pdf/theme.ts` (the colours are the website's). Health bands come from
   `packages/config/src/health.ts`, shared with the dial on the page.
 * A new piece of the PDF (a new block in every test's card): `src/pdf/components.tsx`, `CheckCard`.
-* A new column in every Excel / CSV: `src/tabular.ts` (both files change together).
+* A new column: `src/tabular.ts` (the CSV files, and a tool run's Excel sheet). The blocks of an analysis report's Excel
+  sheet: `resultBlock()` in `src/xlsx.ts`.
 * A new format: add it to `FORMATS` in `model.ts`, a renderer, and a case in `renderExport()`. The API routes and
   `downloads.test.ts` pick it up.
 
